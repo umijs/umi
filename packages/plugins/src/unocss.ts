@@ -33,34 +33,30 @@ export default (api: IApi) => {
     const binPath = join(api.cwd, 'node_modules/.bin/unocss');
     const watchDirs = api.config.unocss.watch || [];
 
-    /** 透过子进程建立 unocss 服务，将生成的 css 写入 generatedPath */
     const isDev = api.env === 'development';
-    const args = [
-      ...watchDirs,
-      '--out-file',
-      generatedPath,
-      isDev ? '--watch' : '',
-    ].filter(Boolean);
+    const args = [...watchDirs, '--out-file', generatedPath];
 
-    const execaRes = execa.execa(binPath, args, {
+    // Wait for the initial write to finish before the bundler reads the CSS.
+    await execa.execa(binPath, args, {
       cwd: api.cwd,
       stdio: isDev ? 'pipe' : 'inherit',
     });
+    if (!isDev) return;
 
-    if (isDev) {
-      await new Promise<void>((resolve) => {
-        const { stdout } = execaRes;
-        function dataHandler() {
-          resolve();
-          stdout?.off('data', dataHandler);
-        }
-        stdout?.on('data', dataHandler);
-      });
-
-      api.logger.info('unocss watch mode is running!');
-    } else {
-      await execaRes;
+    if (!existsSync(generatedPath)) {
+      throw new Error(`UnoCSS exited without generating ${generatedPath}`);
     }
+
+    const watcher = execa.execa(binPath, [...args, '--watch'], {
+      cwd: api.cwd,
+      stdio: 'pipe',
+    });
+    watcher.once('spawn', () => {
+      api.logger.info('unocss watch mode is running!');
+    });
+    watcher.catch((error) => {
+      if (!error.isCanceled && !error.signal) api.logger.error(error);
+    });
   });
 
   /** 将生成的 css 文件加入到 import 中 */
