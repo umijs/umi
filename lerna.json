@@ -1,4 +1,4 @@
 {
-  "version": "4.7.43",
+  "version": "4.7.44",
   "workspaces": ["packages/*"]
 }
