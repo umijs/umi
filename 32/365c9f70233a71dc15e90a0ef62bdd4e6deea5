@@ -1,0 +1,19 @@
+pnpm-lock.yaml
+  s_f3bfe0c35e9388::t_931e6ef1dc296c 2149-2150,22317-22318,22344-22345,22371-22372,22398-22399,22425-22426,22452-22453,22477-22478,22503-22504,22604-22605,22624,22641-22647
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "32365c9f70233a71dc15e90a0ef62bdd4e6deea5",
+  "prompts": {},
+  "sessions": {
+    "s_f3bfe0c35e9388": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a18b11-f104-7253-848f-9de948d2b970",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}
