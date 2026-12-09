@@ -23,7 +23,7 @@ function installDeps({
     existsSync(join(process.cwd(), 'pnpm-workspace.yaml'));
   const runNpm = useYarn ? 'yarn' : usePnpm ? 'pnpm' : 'npm';
   const install = useYarn || usePnpm ? 'add' : 'install';
-  const devTag = useYarn || usePnpm ? '--D' : '--save-dev';
+  const devTag = useYarn || usePnpm ? '-D' : '--save-dev';
   const installDependencies = (
     deps: string[],
     npmStr: string,
