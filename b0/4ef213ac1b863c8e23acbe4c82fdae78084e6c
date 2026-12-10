@@ -1,0 +1,28 @@
+packages/renderer-react/src/routes.tsx
+  s_4014d78c0d95b4::t_ce11d604d0bb0f 23-33,40,44,52-54
+packages/server/src/ssr.ts
+  s_4014d78c0d95b4::t_ce11d604d0bb0f 625-627,629-642
+packages/renderer-react/src/routes.test.ts
+  s_4014d78c0d95b4::t_f65e217fab1349 26-50
+  s_4014d78c0d95b4::t_f46da2cd57fbfb 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b04ef213ac1b863c8e23acbe4c82fdae78084e6c",
+  "prompts": {},
+  "sessions": {
+    "s_4014d78c0d95b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ee2-21d9-7ca2-b35b-2de5ccbaecd8",
+        "model": "codex/gpt-6.2-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_ce11d604d0bb0f": 2,
+    "t_f65e217fab1349": 2
+  }
+}
