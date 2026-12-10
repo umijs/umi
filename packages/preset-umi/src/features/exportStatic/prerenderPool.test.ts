@@ -98,3 +98,59 @@ test('reports adapter failures separately from render failures', async () => {
     await pool.close();
   }
 });
+
+test('rejects when the server entry cannot load', async () => {
+  writeFileSync(entry, `throw Error('startup failed');`);
+  const pool = createPrerenderPool(cwd, entry, ['/a'], { count: 2 });
+  try {
+    await expect(pool.next('/a')).rejects.toThrow('startup failed');
+  } finally {
+    await pool.close();
+  }
+});
+
+test('rejects state that cannot be transferred between threads', async () => {
+  writeFileSync(
+    join(cwd, 'state.cjs'),
+    `exports.capture = () => () => {}; exports.restore = () => {};`,
+  );
+  const pool = createPrerenderPool(cwd, entry, ['/a'], {
+    count: 2,
+    stateModule: './state.cjs',
+  });
+  try {
+    await expect(pool.next('/a')).rejects.toThrow(/could not be cloned/);
+  } finally {
+    await pool.close();
+  }
+});
+
+test('rejects when asynchronous state restoration fails', async () => {
+  writeFileSync(
+    join(cwd, 'state.cjs'),
+    `exports.capture = () => ({});
+     exports.restore = async () => { throw Error('restore failed'); };`,
+  );
+  const pool = createPrerenderPool(cwd, entry, ['/a'], {
+    count: 2,
+    stateModule: './state.cjs',
+  });
+  try {
+    await expect(pool.next('/a')).rejects.toThrow('restore failed');
+  } finally {
+    await pool.close();
+  }
+});
+
+test.each(['exports.capture = () => {};', 'exports.restore = () => {};'])(
+  'rejects incomplete state adapters',
+  (source) => {
+    writeFileSync(join(cwd, 'state.cjs'), source);
+    expect(() =>
+      createPrerenderPool(cwd, entry, ['/a'], {
+        count: 2,
+        stateModule: './state.cjs',
+      }),
+    ).toThrow('must export capture and restore functions');
+  },
+);
