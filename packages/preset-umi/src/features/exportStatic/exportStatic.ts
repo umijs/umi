@@ -4,6 +4,7 @@ import assert from 'assert';
 import { dirname, join, relative } from 'path';
 import type { IApi, IRoute } from '../../types';
 import { absServerBuildPath } from '../ssr/utils';
+import { createPrerenderPool, type PrerenderPool } from './prerenderPool';
 
 let markupRender: any;
 const IS_WIN = process.platform === 'win32';
@@ -58,7 +59,12 @@ function getExportHtmlData(routes: Record<string, IRoute>): IExportHtmlItem[] {
 /**
  * get pre-rendered html by route path
  */
-async function getPreRenderedHTML(api: IApi, htmlTpl: string, path: string) {
+async function getPreRenderedHTML(
+  api: IApi,
+  htmlTpl: string,
+  path: string,
+  pool?: PrerenderPool,
+) {
   const {
     exportStatic: { ignorePreRenderError = false },
     base,
@@ -68,9 +74,11 @@ async function getPreRenderedHTML(api: IApi, htmlTpl: string, path: string) {
     (res) => (markupRender ??= res.default._markupGenerator),
   );
 
+  const location = prerenderLocation(base, path);
+  const result = await pool?.next(location);
   try {
-    const location = `${base.endsWith('/') ? base.slice(0, -1) : base}${path}`;
-    const html = await markupRender(location);
+    if (result && result.type !== 'html') throw result.error;
+    const html = result ? result.html : await markupRender(location);
     logger.info(`Pre-render for ${path}`);
     return html;
   } catch (err) {
@@ -81,6 +89,10 @@ async function getPreRenderedHTML(api: IApi, htmlTpl: string, path: string) {
   }
 
   return htmlTpl;
+}
+
+function prerenderLocation(base: string, path: string) {
+  return `${base.endsWith('/') ? base.slice(0, -1) : base}${path}`;
 }
 
 export default (api: IApi) => {
@@ -129,7 +141,15 @@ export default (api: IApi) => {
             ]),
             ignorePreRenderError: zod.boolean().default(false),
           })
-          .deepPartial(),
+          .deepPartial()
+          .extend({
+            prerenderWorkers: zod
+              .object({
+                count: zod.number().int().min(1),
+                stateModule: zod.string().min(1).optional(),
+              })
+              .optional(),
+          }),
     },
     enableBy: api.EnableBy.config,
   });
@@ -145,86 +165,106 @@ export default (api: IApi) => {
     const htmlFiles: { path: string; content: string }[] = [];
     const { markupArgs: defaultMarkupArgs } = opts;
 
-    for (const { file, route, prerender } of htmlData) {
-      let markupArgs = defaultMarkupArgs;
+    const workerOptions = api.config.exportStatic.prerenderWorkers;
+    const pool =
+      api.config.ssr &&
+      workerOptions?.count > 1 &&
+      htmlData.some((row: IExportHtmlItem) => row.prerender)
+        ? createPrerenderPool(
+            api.cwd,
+            absServerBuildPath(api),
+            htmlData
+              .filter((row: IExportHtmlItem) => row.prerender)
+              .map((row: IExportHtmlItem) =>
+                prerenderLocation(api.config.base, row.route.path),
+              ),
+            workerOptions,
+          )
+        : undefined;
+    try {
+      for (const { file, route, prerender } of htmlData) {
+        let markupArgs = defaultMarkupArgs;
 
-      // handle relative publicPath, such as `./`
-      if (publicPath.startsWith('.')) {
-        assert(
-          api.config.runtimePublicPath,
-          '`runtimePublicPath` should be enable when `publicPath` is relative!',
-        );
-
-        const rltPrefix = relative(dirname(file), '.');
-
-        // prefix for all assets
-        if (rltPrefix) {
-          // HINT: clone for keep original markupArgs unmodified
-          const picked = lodash.cloneDeep(
-            lodash.pick(markupArgs, [
-              'favicons',
-              'links',
-              'styles',
-              'headScripts',
-              'scripts',
-            ]),
+        // handle relative publicPath, such as `./`
+        if (publicPath.startsWith('.')) {
+          assert(
+            api.config.runtimePublicPath,
+            '`runtimePublicPath` should be enable when `publicPath` is relative!',
           );
 
-          // handle favicons
-          picked.favicons.forEach((item: string, i: number) => {
-            if (item.startsWith(publicPath)) {
-              picked.favicons[i] = winPath(join(rltPrefix, item));
-            }
-          });
+          const rltPrefix = relative(dirname(file), '.');
 
-          // handle links
-          picked.links.forEach((link: { href: string }) => {
-            if (link.href?.startsWith(publicPath)) {
-              link.href = winPath(join(rltPrefix, link.href));
-            }
-          });
+          // prefix for all assets
+          if (rltPrefix) {
+            // HINT: clone for keep original markupArgs unmodified
+            const picked = lodash.cloneDeep(
+              lodash.pick(markupArgs, [
+                'favicons',
+                'links',
+                'styles',
+                'headScripts',
+                'scripts',
+              ]),
+            );
 
-          // handle scripts
-          [picked.headScripts, picked.scripts, picked.styles].forEach(
-            (group: ({ src: string } | string)[]) => {
-              group.forEach((script, i) => {
-                if (
-                  typeof script === 'string' &&
-                  script.startsWith(publicPath)
-                ) {
-                  group[i] = winPath(join(rltPrefix, script));
-                } else if (
-                  typeof script === 'object' &&
-                  script.src?.startsWith(publicPath)
-                ) {
-                  script.src = winPath(join(rltPrefix, script.src));
-                }
-              });
-            },
-          );
+            // handle favicons
+            picked.favicons.forEach((item: string, i: number) => {
+              if (item.startsWith(publicPath)) {
+                picked.favicons[i] = winPath(join(rltPrefix, item));
+              }
+            });
 
-          // update markupArgs
-          markupArgs = Object.assign({}, markupArgs, picked);
+            // handle links
+            picked.links.forEach((link: { href: string }) => {
+              if (link.href?.startsWith(publicPath)) {
+                link.href = winPath(join(rltPrefix, link.href));
+              }
+            });
+
+            // handle scripts
+            [picked.headScripts, picked.scripts, picked.styles].forEach(
+              (group: ({ src: string } | string)[]) => {
+                group.forEach((script, i) => {
+                  if (
+                    typeof script === 'string' &&
+                    script.startsWith(publicPath)
+                  ) {
+                    group[i] = winPath(join(rltPrefix, script));
+                  } else if (
+                    typeof script === 'object' &&
+                    script.src?.startsWith(publicPath)
+                  ) {
+                    script.src = winPath(join(rltPrefix, script.src));
+                  }
+                });
+              },
+            );
+
+            // update markupArgs
+            markupArgs = Object.assign({}, markupArgs, picked);
+          }
         }
+
+        // append html file
+        const htmlContent = await getMarkup({
+          ...markupArgs,
+          // https://github.com/umijs/umi/issues/12108
+          path: route.path,
+        });
+
+        htmlFiles.push({
+          path: file,
+          content:
+            api.config.ssr && prerender
+              ? await getPreRenderedHTML(api, htmlContent, route.path, pool)
+              : htmlContent,
+        });
       }
 
-      // append html file
-      const htmlContent = await getMarkup({
-        ...markupArgs,
-        // https://github.com/umijs/umi/issues/12108
-        path: route.path,
-      });
-
-      htmlFiles.push({
-        path: file,
-        content:
-          api.config.ssr && prerender
-            ? await getPreRenderedHTML(api, htmlContent, route.path)
-            : htmlContent,
-      });
+      return htmlFiles;
+    } finally {
+      await pool?.close();
     }
-
-    return htmlFiles;
   });
 
   api.onGenerateFiles(async () => {

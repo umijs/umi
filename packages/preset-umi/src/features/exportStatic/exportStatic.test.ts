@@ -3,8 +3,8 @@ import { join } from 'path';
 import type { IApi } from '../../types';
 import exportStatic from './exportStatic';
 
-function setup(extraRoutePaths: unknown, routes = {}) {
-  const config = { exportStatic: { extraRoutePaths } };
+function setup(extraRoutePaths: unknown, routes = {}, workerConfig = {}) {
+  const config = { exportStatic: { extraRoutePaths, ...workerConfig } };
   const appData = { routes, exportHtmlData: [] };
   const api = {
     EnableBy,
@@ -93,4 +93,22 @@ test('skips plugin splat routes with missing or stale resolved paths', async () 
   await generate();
 
   expect(appData.exportHtmlData).toEqual([]);
+});
+
+test.each([{ count: 1 }, { count: 3, stateModule: './state.cjs' }])(
+  'accepts explicit worker options %j',
+  (prerenderWorkers) => {
+    expect(setup([], {}, { prerenderWorkers }).validate).not.toThrow();
+  },
+);
+test.each([
+  {},
+  { count: 0 },
+  { count: -1 },
+  { count: 1.5 },
+  { count: 2, stateModule: '' },
+])('rejects malformed worker options %j', (prerenderWorkers) => {
+  expect(setup([], {}, { prerenderWorkers }).validate).toThrow(
+    'Invalid value for exportStatic',
+  );
 });

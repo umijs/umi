@@ -594,7 +594,7 @@ Configures extra postcss
 
 ## exportStatic
 
-- Type: `{ extraRoutePaths: IUserExtraRoute[] | (() => IUserExtraRoute[] | Promise<IUserExtraRoute[]>), ignorePreRenderError: boolean }`
+- Type: `{ extraRoutePaths: IUserExtraRoute[] | (() => IUserExtraRoute[] | Promise<IUserExtraRoute[]>), ignorePreRenderError: boolean, prerenderWorkers?: { count: number, stateModule?: string } }`
 - Default: `undefined`
 
 When enabled, HTML files will be generated separately for each route, typically used for static site hosting. For example, if a project has the following routes:
@@ -674,6 +674,21 @@ export default {
   },
 }
 ```
+
+For independent SSR routes, `exportStatic.prerenderWorkers.count` selects the maximum number of Node worker threads used during static export. The default is serial rendering in the build process. Each worker loads its own copy of the SSR entry and reuses it across pages. Choose a count that fits the memory available to the build. Pre-rendered HTML is collected in the original route order. Routes with `prerender: false` still use the static template.
+
+```ts
+export default {
+  ssr: {},
+  exportStatic: {
+    prerenderWorkers: { count: 4, stateModule: './scripts/prerender-state.cjs' },
+  },
+};
+```
+
+If rendering populates a CSS registry or other state used by an export plugin, use `stateModule` to transfer that state. It accepts a CommonJS package or a CommonJS file resolved from the project root. Provide runnable JavaScript, or compile the module before building. The module exports `capture({ index, path })` in the worker and `restore(payload, { index, path })` in the build process. It may also export `begin({ index, path })` to run before a worker renders a page. All hooks may be asynchronous. `path` includes the configured base, and `index` counts only pre-rendered routes, starting at zero.
+
+Return structured-cloneable data from `capture`. Umi calls `restore` for successful pages in route order, before later HTML export plugins run. Applications that depend on cross-route state during rendering should use the default serial mode. `ignorePreRenderError` applies to route render errors. Worker startup, termination and state-transfer failures fail the build.
 
 ## favicons
 
