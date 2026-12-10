@@ -622,31 +622,24 @@ function matchRoutesForSSR(
   );
 }
 
-function createClientRoutes(opts: any) {
-  const { routesById, parentId } = opts;
-  return Object.keys(routesById)
-    .filter((id) => routesById[id].parentId === parentId)
-    .map((id) => {
-      const route = createClientRoute(routesById[id]);
-      const children = createClientRoutes({
-        routesById,
-        parentId: route.id,
-      });
-      if (children.length > 0) {
-        // @ts-ignore
-        route.children = children;
-      }
-      return route;
-    });
-}
-
-function createClientRoute(route: any) {
-  const { id, path, index } = route;
-  return {
-    id,
-    path,
-    index,
+function createClientRoutes({ routesById }: { routesById: IRoutesById }) {
+  type MatchRoute = Pick<IRoutesById[string], 'id' | 'path' | 'index'> & {
+    children?: MatchRoute[];
   };
+  const childrenByParent = new Map<string | undefined, MatchRoute[]>();
+  for (const { id, path, index, parentId } of Object.values(routesById)) {
+    const route = { id, path, index };
+    const siblings = childrenByParent.get(parentId);
+    if (siblings) siblings.push(route);
+    else childrenByParent.set(parentId, [route]);
+  }
+  for (const siblings of childrenByParent.values()) {
+    for (const route of siblings) {
+      const children = childrenByParent.get(route.id);
+      if (children) route.children = children;
+    }
+  }
+  return childrenByParent.get(undefined) || [];
 }
 
 async function executeLoader(params: IExecLoaderOpts) {
