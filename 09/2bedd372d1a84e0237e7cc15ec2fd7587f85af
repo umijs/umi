@@ -1,0 +1,21 @@
+packages/preset-umi/src/features/exportStatic/prerenderPool.test.ts
+  s_4014d78c0d95b4::t_357189348ee4ad 112-130
+packages/preset-umi/assets/prerenderWorker.cjs
+  s_4014d78c0d95b4::t_357189348ee4ad 4-10,25,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "092bedd372d1a84e0237e7cc15ec2fd7587f85af",
+  "prompts": {},
+  "sessions": {
+    "s_4014d78c0d95b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ee2-21d9-7ca2-b35b-2de5ccbaecd8",
+        "model": "qoder/smodel"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}
