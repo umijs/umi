@@ -1,6 +1,13 @@
 const { pathToFileURL } = require('url');
 const { parentPort, workerData } = require('worker_threads');
 
+function normalizeError(error) {
+  if (!(error instanceof Error)) return new Error(String(error));
+  const normalized = new Error(error.message);
+  normalized.stack = error.stack;
+  return normalized;
+}
+
 async function start() {
   const server = await import(pathToFileURL(workerData.entry).href);
   const generate = server._markupGenerator || server.default._markupGenerator;
@@ -15,7 +22,7 @@ async function start() {
         parentPort.postMessage({
           index: route.index,
           type: 'render-error',
-          error: error instanceof Error ? error : Error(String(error)),
+          error: normalizeError(error),
         });
         return;
       }
@@ -26,7 +33,7 @@ async function start() {
       parentPort.postMessage({
         index: route.index,
         type: 'fatal',
-        error: error instanceof Error ? error : Error(String(error)),
+        error: normalizeError(error),
       });
     }
   });

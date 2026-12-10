@@ -109,6 +109,25 @@ test('rejects when the server entry cannot load', async () => {
   }
 });
 
+test('preserves DOMException messages thrown while rendering', async () => {
+  writeFileSync(
+    entry,
+    `exports._markupGenerator = () => { throw new DOMException('render blocked', 'OperationError'); };`,
+  );
+  const pool = createPrerenderPool(cwd, entry, ['/a'], { count: 2 });
+  try {
+    await expect(pool.next('/a')).resolves.toMatchObject({
+      type: 'render-error',
+      error: {
+        message: 'render blocked',
+        stack: expect.stringContaining('OperationError: render blocked'),
+      },
+    });
+  } finally {
+    await pool.close();
+  }
+});
+
 test('rejects state that cannot be transferred between threads', async () => {
   writeFileSync(
     join(cwd, 'state.cjs'),
