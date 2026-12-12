@@ -48,7 +48,9 @@ function mountModel() {
     reject: (error: Error) => void;
   }[] = [];
   const getInitialState = () =>
-    new Promise<string>((resolve, reject) => pending.push({ resolve, reject }));
+    new Promise<string>((resolve, reject) => {
+      pending.push({ resolve, reject });
+    });
   const model: Record<string, any> = {};
   runInNewContext(outputText, {
     exports: model,
