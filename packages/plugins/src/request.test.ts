@@ -78,20 +78,33 @@ test('overlapping calls keep their own interceptors and share global ones', asyn
   });
 });
 
-test('a response interceptor only handles errors from its own call', async () => {
-  const { request } = loadRequest({
-    adapter: async ({ url }) => {
-      throw new Error(url);
-    },
-  });
-  const recover = jest.fn((error) => ({ data: error.message }));
-  const first = request('/first', {
-    responseInterceptors: [[(res) => res, recover]],
-  });
-  await expect(request('/second')).rejects.toThrow('/second');
-  await expect(first).resolves.toBe('/first');
-  expect(recover).toHaveBeenCalledTimes(1);
-});
+test.each(['adapter', 'errorThrower'])(
+  'only recovers errors from the current call when %s throws',
+  async (source) => {
+    const errorHandler = jest.fn();
+    const { request } = loadRequest({
+      adapter: async ({ url }) => {
+        if (source === 'adapter') throw new Error(url);
+        return { data: { success: false, url } };
+      },
+      errorConfig: {
+        errorThrower: ({ url }) => {
+          throw new Error(url);
+        },
+        errorHandler,
+      },
+    });
+    const recover = jest.fn((error) => ({ data: error.message }));
+    const first = request('/first', {
+      responseInterceptors: [[(res) => res, recover]],
+    });
+    await expect(request('/second')).rejects.toThrow('/second');
+    await expect(first).resolves.toBe('/first');
+    expect(recover).toHaveBeenCalledTimes(1);
+    expect(errorHandler).toHaveBeenCalledTimes(1);
+    expect(errorHandler.mock.calls[0][0].message).toBe('/second');
+  },
+);
 
 test('a request started inside an adapter does not inherit response interceptors', async () => {
   const { request, getRequestInstance } = loadRequest();
