@@ -130,7 +130,7 @@ interface IRequest{
 type RequestError = AxiosError | Error
 
 interface IErrorHandler {
-  (error: RequestError, opts: IRequestOptions): void;
+  (error: RequestError, opts: IRequestOptions, config?: RequestConfig): void;
 }
 type WithPromise<T> = T | Promise<T>;
 type IRequestInterceptorAxios = (config: IRequestOptions) => WithPromise<IRequestOptions>;
@@ -162,31 +162,24 @@ const getConfig = (): RequestConfig => {
   return config;
 };
 
+function addRequestInterceptor(instance: AxiosInstance, interceptor: IRequestInterceptorTuple) {
+  const [onRequest, onError] = Array.isArray(interceptor) ? interceptor : [interceptor];
+  return instance.interceptors.request.use(async (config) => {
+    if (onRequest.length === 2) {
+      const { url, options } = await (onRequest as IRequestInterceptorUmiRequest)(config.url!, config);
+      return { ...options, url };
+    }
+    return (onRequest as IRequestInterceptorAxios)(config);
+  }, onError);
+}
+
 const getRequestInstance = (): AxiosInstance => {
   if (requestInstance) return requestInstance;
   const config = getConfig();
   requestInstance = axios.create(config);
 
   config?.requestInterceptors?.forEach((interceptor) => {
-    if(interceptor instanceof Array){
-      requestInstance.interceptors.request.use(async (config) => {
-        const { url } = config;
-        if(interceptor[0].length === 2){
-          const { url: newUrl, options } = await interceptor[0](url, config);
-          return { ...options, url: newUrl };
-        }
-        return interceptor[0](config);
-      }, interceptor[1]);
-    } else {
-      requestInstance.interceptors.request.use(async (config) => {
-        const { url } = config;
-        if(interceptor.length === 2){
-          const { url: newUrl, options } = await interceptor(url, config);
-          return { ...options, url: newUrl };
-        }
-        return interceptor(config);
-      })
-    }
+    addRequestInterceptor(requestInstance, interceptor);
   });
 
   config?.responseInterceptors?.forEach((interceptor) => {
@@ -210,62 +203,36 @@ const request: IRequest = (url: string, opts: any = { method: 'GET' }) => {
   const requestInstance = getRequestInstance();
   const config = getConfig();
   const { getResponse = false, requestInterceptors, responseInterceptors } = opts;
-  const requestInterceptorsToEject = requestInterceptors?.map((interceptor) => {
-    if(interceptor instanceof Array){
-      return requestInstance.interceptors.request.use(async (config) => {
-        const { url } = config;
-        if(interceptor[0].length === 2){
-          const { url: newUrl, options } = await interceptor[0](url, config);
-          return { ...options, url: newUrl };
-        }
-        return interceptor[0](config);
-      }, interceptor[1]);
-    } else {
-      return requestInstance.interceptors.request.use(async (config) => {
-        const { url } = config;
-        if(interceptor.length === 2){
-          const { url: newUrl, options } = await interceptor(url, config);
-          return { ...options, url: newUrl };
-        }
-        return interceptor(config);
-      })
-    }
+  const requestInterceptorsToEject: number[] = [];
+  let response: Promise<any>;
+  try {
+    requestInterceptors?.forEach((interceptor: IRequestInterceptorTuple) => {
+      requestInterceptorsToEject.push(addRequestInterceptor(requestInstance, interceptor));
     });
-  const responseInterceptorsToEject = responseInterceptors?.map((interceptor) => {
-    return interceptor instanceof Array ?
-      requestInstance.interceptors.response.use(interceptor[0], interceptor[1]):
-       requestInstance.interceptors.response.use(interceptor);
+    response = requestInstance.request({ ...opts, url });
+  } catch (error) {
+    return Promise.reject(error);
+  } finally {
+    // Axios 在 request 返回前就已构建好本次请求的拦截器链。
+    requestInterceptorsToEject.forEach((id) => {
+      requestInstance.interceptors.request.eject(id);
     });
-  return new Promise((resolve, reject)=>{
-    requestInstance
-      .request({...opts, url})
-      .then((res)=>{
-        requestInterceptorsToEject?.forEach((interceptor) => {
-          requestInstance.interceptors.request.eject(interceptor);
-        });
-        responseInterceptorsToEject?.forEach((interceptor) => {
-          requestInstance.interceptors.response.eject(interceptor);
-        });
-        resolve(getResponse ? res : res.data);
-      })
-      .catch((error)=>{
-        requestInterceptorsToEject?.forEach((interceptor) => {
-          requestInstance.interceptors.request.eject(interceptor);
-        });
-        responseInterceptorsToEject?.forEach((interceptor) => {
-          requestInstance.interceptors.response.eject(interceptor);
-        });
-        try {
-          const handler =
-            config?.errorConfig?.errorHandler;
-          if(handler)
-            handler(error, opts, config);
-        } catch (e) {
-          reject(e);
-        }
-        reject(error);
-      })
-  })
+  }
+
+  // 直接追加到本次请求的响应链，避免影响 adapter 内发起的其他请求。
+  responseInterceptors?.forEach((interceptor: IResponseInterceptorTuple) => {
+    response = Array.isArray(interceptor)
+      ? response.then(interceptor[0], interceptor[1])
+      : response.then(interceptor);
+  });
+
+  return response
+    .then((res) => getResponse ? res : res.data)
+    .catch((error) => {
+      const handler = config?.errorConfig?.errorHandler;
+      handler?.(error, opts, config);
+      throw error;
+    });
 }
 
 export {
