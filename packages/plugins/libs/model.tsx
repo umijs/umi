@@ -1,7 +1,7 @@
 // @ts-ignore
 import type { models as rawModels } from '@@/plugin-model/model';
 import isEqual from 'fast-deep-equal';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useReducer, useRef } from 'react';
 
 type Models = typeof rawModels;
 
@@ -73,6 +73,8 @@ function Executor(props: ExecutorProps) {
 }
 
 const dispatcher = new Dispatcher();
+const useIsomorphicLayoutEffect =
+  typeof window === 'undefined' ? useEffect : React.useLayoutEffect;
 
 export function Provider(props: {
   models: Record<string, any>;
@@ -129,15 +131,34 @@ export function useModel<N extends Namespaces, S>(
   selector?: Selector<N, S>,
 ): SelectedModel<N, typeof selector> {
   const { dispatcher } = useContext<{ dispatcher: Dispatcher }>(Context);
-  const selectorRef = useRef(selector);
-  selectorRef.current = selector;
-  const [state, setState] = useState(() =>
-    selectorRef.current
-      ? selectorRef.current(dispatcher.data[namespace])
-      : dispatcher.data[namespace],
-  );
-  const stateRef = useRef<any>(state);
-  stateRef.current = state;
+  const [, forceUpdate] = useReducer((n: number) => n + 1, 0);
+  const committed = useRef<{
+    namespace: N;
+    selector?: Selector<N, S>;
+    value: any;
+  } | null>(null);
+
+  // A selector can close over props that change without a model update.
+  let selection = committed.current;
+  if (
+    !selection ||
+    selection.namespace !== namespace ||
+    selection.selector !== selector
+  ) {
+    const data = dispatcher.data[namespace];
+    const value = selector ? selector(data) : data;
+    selection = {
+      namespace,
+      selector,
+      value:
+        selection && isEqual(selection.value, value) ? selection.value : value,
+    };
+  }
+
+  // Suspended renders must not replace the visible component's selector.
+  useIsomorphicLayoutEffect(() => {
+    committed.current = selection;
+  }, [selection]);
 
   const isMount = useRef(false);
   useEffect(() => {
@@ -157,14 +178,12 @@ export function useModel<N extends Namespaces, S>(
           dispatcher.update(namespace);
         });
       } else {
-        const currentState = selectorRef.current
-          ? selectorRef.current(data)
-          : data;
-        const previousState = stateRef.current;
-        if (!isEqual(currentState, previousState)) {
-          // 避免 currentState 拿到的数据是老的，从而导致 isEqual 比对逻辑有问题
-          stateRef.current = currentState;
-          setState(currentState);
+        const current = committed.current!;
+        if (current.namespace !== namespace) return;
+        const value = current.selector ? current.selector(data) : data;
+        if (!isEqual(value, current.value)) {
+          current.value = value;
+          forceUpdate();
         }
       }
     };
@@ -179,5 +198,5 @@ export function useModel<N extends Namespaces, S>(
     };
   }, [namespace]);
 
-  return state;
+  return selection.value;
 }
