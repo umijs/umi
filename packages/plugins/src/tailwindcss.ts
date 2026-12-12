@@ -73,7 +73,7 @@ export default (api: IApi) => {
       });
   });
 
-  api.onBeforeCompiler(() => {
+  function generateCSS() {
     const inputPath = join(api.cwd, 'tailwind.css');
     const generatedPath = join(api.paths.absTmpPath, outputPath);
     const configPath = join(api.cwd, 'tailwind.config.js');
@@ -135,7 +135,10 @@ export default (api: IApi) => {
         }, CHECK_TIMEOUT * 1000);
       }
     });
-  });
+  }
+
+  // The server entry imports the generated stylesheet on the first build.
+  api.onBeforeCompiler({ before: 'ssr', fn: generateCSS });
 
   /** 将生成的 css 文件加入到 import 中 */
   api.addEntryImports(() => {
