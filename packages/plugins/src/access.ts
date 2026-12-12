@@ -122,8 +122,8 @@ export const useAccessMarkedRoutes = (routes: IRoute[]) => {
         }
       }
 
-      // check children access code
-      if (route.routes?.length) {
+      // ProLayout's routes may alias the children already checked above.
+      if (route.routes !== route.children && route.routes?.length) {
         const isNoAccessibleChild = !route.routes.reduce((hasAccessibleChild, child) => {
           process(child, accessCode, route);
 
