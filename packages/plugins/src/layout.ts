@@ -215,7 +215,10 @@ const mapRoutes = (routes: IRoute[]) => {
     }
 
     if (Array.isArray(route.children)) {
-      newRoute.children = mapRoutes(route.children);
+      // The renderer exposes the same children as routes for ProLayout.
+      newRoute.children = route.children === route.routes
+        ? newRoute.routes
+        : mapRoutes(route.children);
     }
 
     return newRoute
