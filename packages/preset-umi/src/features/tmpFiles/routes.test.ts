@@ -1,5 +1,5 @@
 import { join } from 'path';
-import { componentToChunkName, getRoutes } from './routes';
+import { componentToChunkName, getRouteComponents, getRoutes } from './routes';
 
 const fixtures = join(__dirname, './fixtures/getRoutes');
 const ABSOLUTE_PAGE_PATH = join(
@@ -135,4 +135,69 @@ test('componentToChunkName cwd escape char', () => {
   expect(
     componentToChunkName('/users/c++/pages/users/[id].tsx', '/users/c++'),
   ).toEqual('p__users__id');
+});
+
+describe('getRouteComponents with lazy Utoopack imports', () => {
+  const previous = process.env.NODE_ENV;
+  beforeEach(() => {
+    process.env.NODE_ENV = 'development';
+  });
+  afterEach(() => {
+    if (previous === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous;
+  });
+
+  const lazy = { devServer: { lazyDynamicImports: true } };
+  function render(
+    utoopack: unknown,
+    env = 'development',
+    framework = 'react',
+    moduleType = 'esm',
+  ) {
+    return getRouteComponents({
+      routes: {
+        page: { file: '@/pages/hello.tsx' },
+        layout: { file: '@/layouts/main.tsx', isLayout: true },
+      },
+      prefix: '',
+      api: {
+        env,
+        cwd: __dirname,
+        appData: { framework },
+        config: { utoopack, routeLoader: { moduleType } },
+      } as any,
+    });
+  }
+
+  test('leaves page imports anonymous but keeps shared layouts eager', async () => {
+    const routes = await render(lazy);
+    expect(routes).toContain(
+      "'page': React.lazy(() => import('@/pages/hello.tsx'))",
+    );
+    expect(routes).toContain(
+      "'layout': React.lazy(() => import(/* webpackChunkName:",
+    );
+    expect(await render(lazy, 'development', 'vue')).toContain(
+      "'page': () => import('@/pages/hello.tsx')",
+    );
+  });
+
+  test('retains existing chunk names outside lazy dev mode', async () => {
+    for (const routes of [
+      await render(lazy, 'production'),
+      await render({ devServer: { lazyDynamicImports: false } }),
+      await render(true),
+      await render(undefined),
+    ]) {
+      expect(routes).toContain(
+        `import(/* webpackChunkName: "p__hello" */'@/pages/hello.tsx')`,
+      );
+    }
+  });
+
+  test('does not change CommonJS imports', async () => {
+    expect(await render(lazy, 'development', 'react', 'cjs')).toContain(
+      "Promise.resolve(require('@/pages/hello.tsx'))",
+    );
+  });
 });

@@ -203,6 +203,12 @@ export async function getRouteComponents(opts: {
   prefix: string;
   api: IApi;
 }) {
+  const { utoopack } = opts.api.config;
+  // Turbopack compiles named groups eagerly, even with lazy imports enabled.
+  const lazyPages =
+    opts.api.env === 'development' &&
+    typeof utoopack === 'object' &&
+    utoopack?.devServer?.lazyDynamicImports === true;
   const imports = Object.keys(opts.routes)
     .map((key) => {
       const useSuspense = opts.api.appData.framework === 'react' ? true : false; // opts.api.appData.react.version.startsWith('18.');
@@ -245,8 +251,6 @@ export async function getRouteComponents(opts: {
           ? route.file
           : `${opts.prefix}${route.file}`;
 
-      const webpackChunkName = componentToChunkName(path, opts.api.cwd);
-
       // 测试环境还不支持 import ，所以用 require
       if (process.env.NODE_ENV === 'test') {
         return `'${key}': require('${winPath(path)}').default,`;
@@ -260,13 +264,17 @@ export async function getRouteComponents(opts: {
             )}'))),`
           : `'${key}': () => Promise.resolve(require('${winPath(path)}')),`;
       }
+      const comment =
+        lazyPages && !route.isLayout
+          ? ''
+          : `/* webpackChunkName: "${componentToChunkName(
+              path,
+              opts.api.cwd,
+            )}" */`;
+      const load = `() => import(${comment}'${winPath(path)}')`;
       return useSuspense
-        ? `'${key}': React.lazy(() => import(/* webpackChunkName: "${webpackChunkName}" */'${winPath(
-            path,
-          )}')),`
-        : `'${key}': () => import(/* webpackChunkName: "${webpackChunkName}" */'${winPath(
-            path,
-          )}'),`;
+        ? `'${key}': React.lazy(${load}),`
+        : `'${key}': ${load},`;
     })
     .join('\n');
   return `{\n${imports}\n}`;
