@@ -593,7 +593,7 @@ export default {
 
 ## exportStatic
 
-- 类型：`{ extraRoutePaths: IUserExtraRoute[] | (() => IUserExtraRoute[] | Promise<IUserExtraRoute[]>), ignorePreRenderError: boolean }`
+- 类型：`{ extraRoutePaths: IUserExtraRoute[] | (() => IUserExtraRoute[] | Promise<IUserExtraRoute[]>), ignorePreRenderError: boolean, prerenderWorkers?: { count: number, stateModule?: string } }`
 - 默认值：`undefined`
 
 开启该配置后会针对每个路由单独输出 HTML 文件，通常用于静态站点托管。例如项目有如下路由：
@@ -673,6 +673,21 @@ export default {
   },
 }
 ```
+
+对于可以独立渲染的 SSR 路由，可以使用 `exportStatic.prerenderWorkers.count` 指定静态导出阶段的最大 Node 工作线程数。默认在构建主进程串行渲染。每个线程会加载一份 SSR 入口，并在多个页面间复用，请按可用内存选择线程数。Umi 按原路由顺序收集 HTML，设置了 `prerender: false` 的路由继续使用静态模板。
+
+```ts
+export default {
+  ssr: {},
+  exportStatic: {
+    prerenderWorkers: { count: 4, stateModule: './scripts/prerender-state.cjs' },
+  },
+};
+```
+
+如果导出插件依赖渲染时收集的 CSS 注册表等状态，请通过 `stateModule` 传递这些数据。可以填写 CommonJS 包名或从项目根目录解析的 CommonJS 文件路径。请提供可直接执行的 JavaScript，或在构建前完成编译。模块需导出工作线程运行的 `capture({ index, path })` 和主进程运行的 `restore(payload, { index, path })`。还可以导出 `begin({ index, path })`，在线程渲染每页之前调用。所有钩子都支持异步返回。`path` 含配置的 base，`index` 只对参与预渲染的路由从零编号。
+
+`capture` 的返回值须支持结构化克隆。Umi 会按路由顺序为渲染成功的页面调用 `restore`，之后再执行后续的 HTML 导出插件。渲染过程本身依赖跨路由共享状态的应用应保留默认串行模式。`ignorePreRenderError` 适用于页面渲染错误。工作线程启动、意外退出或状态传递失败会终止构建。
 
 ## favicons
 

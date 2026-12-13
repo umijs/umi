@@ -20,40 +20,38 @@ export function createClientRoutes(opts: {
   reactRouter5Compat?: boolean;
   useStream?: boolean;
 }) {
-  const { routesById, parentId, routeComponents, useStream = true } = opts;
-  return Object.keys(routesById)
-    .filter((id) => routesById[id].parentId === parentId)
-    .map((id) => {
+  const { routesById, routeComponents, useStream = true } = opts;
+  const childrenByParent = new Map<string | undefined, string[]>();
+  for (const id of Object.keys(routesById)) {
+    const parent = routesById[id].parentId;
+    const siblings = childrenByParent.get(parent);
+    if (siblings) siblings.push(id);
+    else childrenByParent.set(parent, [id]);
+  }
+
+  function buildChildren(parentId?: string): IClientRoute[] {
+    return (childrenByParent.get(parentId) || []).map((id) => {
       const route = createClientRoute({
         route: routesById[id],
         routeComponent: routeComponents[id],
         loadingComponent: opts.loadingComponent,
         reactRouter5Compat: opts.reactRouter5Compat,
         ...(opts.reactRouter5Compat && {
-          // TODO: 这个不准，没考虑 patchClientRoutes 的场景
-          hasChildren:
-            Object.keys(routesById).filter(
-              (rid) => routesById[rid].parentId === id,
-            ).length > 0,
+          hasChildren: childrenByParent.has(id),
         }),
         useStream,
       });
-      const children = createClientRoutes({
-        routesById,
-        routeComponents,
-        parentId: route.id,
-        loadingComponent: opts.loadingComponent,
-        reactRouter5Compat: opts.reactRouter5Compat,
-        useStream,
-      });
+      const children = buildChildren(route.id);
       if (children.length > 0) {
         route.children = children;
-        // TODO: remove me
         // compatible with @ant-design/pro-layout
         route.routes = children;
       }
       return route;
     });
+  }
+
+  return buildChildren(opts.parentId);
 }
 
 function NavigateWithParams(props: { to: string }) {

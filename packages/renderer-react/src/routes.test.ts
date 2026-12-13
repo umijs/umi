@@ -23,6 +23,32 @@ test('createClientRoutes', () => {
   expect(clientRoutes[0].children![0].id).toEqual('b');
 });
 
+test('groups routes after patching and preserves sibling order and child aliases', () => {
+  const routesById = {
+    first: { id: 'first', path: 'a', parentId: 'constructor' },
+    second: { id: 'second', path: 'b', parentId: 'constructor' },
+    layout: { id: 'constructor', path: '/' },
+  };
+  const page = () => null;
+  const opts = {
+    routesById,
+    routeComponents: { first: page, second: page, layout: page },
+  };
+
+  const [layout] = createClientRoutes(opts);
+  expect(layout.children?.map((child) => child.id)).toEqual([
+    'first',
+    'second',
+  ]);
+  expect(layout.routes).toBe(layout.children);
+  expect(layout.children?.[0].children).toBeUndefined();
+
+  routesById.second.parentId = 'first';
+  const subtree = createClientRoutes({ ...opts, parentId: 'constructor' });
+  expect(subtree.map((child) => child.id)).toEqual(['first']);
+  expect(subtree[0].children?.map((child) => child.id)).toEqual(['second']);
+});
+
 test.each([
   {
     label: 'a destination with its own query',
