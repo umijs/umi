@@ -1,0 +1,25 @@
+packages/preset-umi/assets/prerenderWorker.cjs
+  s_4014d78c0d95b4::t_4f507c8948015f 13-16
+packages/preset-umi/src/features/exportStatic/exportStatic.ts
+  s_4014d78c0d95b4::t_ba71cb1422ea74 264-265
+packages/preset-umi/src/features/exportStatic/prerenderPool.test.ts
+  s_4014d78c0d95b4::t_e088c9fadafc31 112-150
+packages/preset-umi/src/features/exportStatic/prerenderPool.ts
+  s_4014d78c0d95b4::t_78c71ba0f15334 71-74,127,130,140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "99bcb6da6282ad1227a731d73e0aed83c609aed6",
+  "prompts": {},
+  "sessions": {
+    "s_4014d78c0d95b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ee2-21d9-7ca2-b35b-2de5ccbaecd8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}
