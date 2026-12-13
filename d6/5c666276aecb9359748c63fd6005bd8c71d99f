@@ -1,0 +1,56 @@
+packages/renderer-react/src/routes.tsx
+  s_4014d78c0d95b4::t_ce11d604d0bb0f 23-33,40,44,52-54
+packages/server/src/ssr.ts
+  s_4014d78c0d95b4::t_ce11d604d0bb0f 625-627,629-642
+packages/renderer-react/src/routes.test.ts
+  s_4014d78c0d95b4::t_f65e217fab1349 26-50
+  s_4014d78c0d95b4::t_f46da2cd57fbfb 25
+packages/preset-umi/src/features/exportStatic/prerenderPool.ts
+  s_4014d78c0d95b4::t_c332c01678e498 1-32,34-49,51-64,66-70,75-92,94,96-102,104-126,128-129,131-139,141-146
+  s_4014d78c0d95b4::t_ea5d040ce43651 33,50,65,93,95,103
+packages/preset-umi/assets/prerenderWorker.cjs
+  s_4014d78c0d95b4::t_c332c01678e498 1-3,11-12,17-27,29-38,40-48
+  s_4014d78c0d95b4::t_357189348ee4ad 4-10,28,39
+packages/preset-umi/src/features/exportStatic/exportStatic.ts
+  s_4014d78c0d95b4::t_e910908efc527d 7,62-65,67,77-78,80-81,94-97,144-152,168-178,180,182-192,195-245,247-261,266-268
+  s_4014d78c0d95b4::t_a35aa52321f2f5 66,179,181
+docs/docs/docs/api/config.en-US.md
+  s_4014d78c0d95b4::t_621b3ba33c4ed5 597,678-692
+docs/docs/docs/api/config.md
+  s_4014d78c0d95b4::t_1dd5ef7061b293 596,677-691
+packages/preset-umi/src/features/exportStatic/exportStatic.test.ts
+  s_4014d78c0d95b4::t_4a8a39cc30abef 6-7,97-114
+packages/preset-umi/src/features/exportStatic/prerenderPool.test.ts
+  s_4014d78c0d95b4::t_26fa74d0b935fc 1-100
+  s_4014d78c0d95b4::t_0d25d340df65ee 101-111,170-214
+  s_4014d78c0d95b4::t_357189348ee4ad 151-169
+packages/preset-umi/src/features/tmpFiles/routes.test.ts
+  h_dc953829499615 2,139-203
+packages/preset-umi/src/features/tmpFiles/routes.ts
+  h_dc953829499615 206-211,267-274,276-277
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d65c666276aecb9359748c63fd6005bd8c71d99f",
+  "prompts": {},
+  "humans": {
+    "h_dc953829499615": {
+      "author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_4014d78c0d95b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ee2-21d9-7ca2-b35b-2de5ccbaecd8",
+        "model": "codex/gpt-6.2-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_ce11d604d0bb0f": 2,
+    "t_f65e217fab1349": 2
+  }
+}
