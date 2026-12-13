@@ -1,0 +1,21 @@
+packages/bundler-utoopack/package.json
+  s_4014d78c0d95b4::t_1e574e35f17191 25
+pnpm-lock.yaml
+  s_4014d78c0d95b4::t_92add398882547 2149-2150,22317-22318,22344-22345,22371-22372,22398-22399,22425-22426,22452-22453,22477-22478,22503-22504,22604-22605,22624,22641-22647
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "25ff32785ec6c006df32dbc91cfb0d9258e15f5e",
+  "prompts": {},
+  "sessions": {
+    "s_4014d78c0d95b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ee2-21d9-7ca2-b35b-2de5ccbaecd8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}
