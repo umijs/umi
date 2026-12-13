@@ -1,0 +1,16 @@
+packages/preset-umi/src/features/tmpFiles/routes.test.ts
+  h_dc953829499615 2,139-203
+packages/preset-umi/src/features/tmpFiles/routes.ts
+  h_dc953829499615 206-211,267-274,276-277
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "36a5222cce746f86d24f38b05f41f7444139493e",
+  "prompts": {},
+  "humans": {
+    "h_dc953829499615": {
+      "author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}
