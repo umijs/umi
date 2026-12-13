@@ -261,6 +261,8 @@ export default (api: IApi) => {
         });
       }
 
+      // A worker can exit while the remaining template-only pages are generated.
+      pool?.throwIfFailed();
       return htmlFiles;
     } finally {
       await pool?.close();

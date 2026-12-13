@@ -109,6 +109,45 @@ test('rejects when the server entry cannot load', async () => {
   }
 });
 
+test.each(['module.exports = {};', 'exports._markupGenerator = 42;'])(
+  'treats an invalid renderer as a startup failure: %s',
+  async (source) => {
+    writeFileSync(entry, source);
+    const pool = createPrerenderPool(cwd, entry, ['/a'], { count: 2 });
+    try {
+      await expect(pool.next('/a')).rejects.toThrow(/_markupGenerator/);
+    } finally {
+      await pool.close();
+    }
+  },
+);
+
+test('rejects a worker exit during the last asynchronous restore', async () => {
+  writeFileSync(
+    entry,
+    `exports._markupGenerator = () => {
+       setImmediate(() => process.exit(23));
+       return 'html';
+     };`,
+  );
+  writeFileSync(
+    join(cwd, 'state.cjs'),
+    `exports.capture = () => null;
+     exports.restore = () => new Promise(resolve => setTimeout(resolve, 100));`,
+  );
+  const pool = createPrerenderPool(cwd, entry, ['/a'], {
+    count: 2,
+    stateModule: './state.cjs',
+  });
+  try {
+    await expect(pool.next('/a')).rejects.toThrow(
+      'exited unexpectedly (code 23)',
+    );
+  } finally {
+    await pool.close();
+  }
+});
+
 test('preserves DOMException messages thrown while rendering', async () => {
   writeFileSync(
     entry,

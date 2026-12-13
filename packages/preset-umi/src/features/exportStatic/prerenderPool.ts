@@ -68,6 +68,10 @@ export function createPrerenderPool(
     return shutdown;
   }
 
+  function throwIfFailed() {
+    if (failure) throw failure;
+  }
+
   function dispatch() {
     if (failure) return;
     for (const slot of slots) {
@@ -120,9 +124,10 @@ export function createPrerenderPool(
 
   return {
     close,
+    throwIfFailed,
     async next(path: string) {
       const index = consumed;
-      if (failure) throw failure;
+      throwIfFailed();
       if (path !== paths[index])
         throw new Error(`Unexpected prerender route: ${path}`);
       const result = await job(index).promise;
@@ -132,6 +137,7 @@ export function createPrerenderPool(
       dispatch();
       if (result.type === 'html')
         await adapter?.restore(result.state, { index, path });
+      throwIfFailed();
       return result;
     },
   };

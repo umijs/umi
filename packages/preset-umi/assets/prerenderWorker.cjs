@@ -10,7 +10,10 @@ function normalizeError(error) {
 
 async function start() {
   const server = await import(pathToFileURL(workerData.entry).href);
-  const generate = server._markupGenerator || server.default._markupGenerator;
+  const generate = server._markupGenerator || server.default?._markupGenerator;
+  if (typeof generate !== 'function') {
+    throw new TypeError('SSR entry must export a _markupGenerator function');
+  }
   const adapter = workerData.stateModule && require(workerData.stateModule);
   parentPort.on('message', async (route) => {
     try {
