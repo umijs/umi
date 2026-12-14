@@ -249,12 +249,13 @@ const getBrowser = (
         source: 'initial' | 'navigation' | 'preload' = 'preload',
       ) => {
         // Patched routes has to id
-        const matchedRouteIds = (
-          matchRoutes(clientRoutes, id, basename)?.map(
-            // @ts-ignore
-            (route) => route.route.id,
-          ) || []
-        ).filter(Boolean);
+        const matchedRoutes = (
+          matchRoutes(clientRoutes, id, basename) || []
+        ).filter((route) => Boolean((route.route as any).id));
+        const matchedRouteIds = matchedRoutes.map(
+          // @ts-ignore
+          (route) => route.route.id as string,
+        );
         const initialData = window.__UMI_LOADER_DATA__;
         const fallbackRoutes =
           !initialData && source !== 'preload'
@@ -296,7 +297,10 @@ const getBrowser = (
           }
         };
 
-        matchedRouteIds.forEach((id) => {
+        matchedRoutes.forEach((matchedRoute) => {
+          // @ts-ignore
+          const id = matchedRoute.route.id as string;
+          const params = matchedRoute.params;
           // preload lazy component
           // window.__umi_route_prefetch__ is available when routePrefetch and manifest config is enabled
           if ((window as any).__umi_route_prefetch__) {
@@ -364,6 +368,7 @@ const getBrowser = (
             clientLoader({
               // Preserve the timing of client-loader request preparation.
               serverLoader: () => fetchData(publishRouteData),
+              params,
             }).then((data: any) => {
               // A newer navigation can match the same route ID.
               setClientLoaderData((current) =>

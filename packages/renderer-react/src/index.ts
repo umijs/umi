@@ -6,13 +6,13 @@ export {
 } from 'history';
 export { Helmet, HelmetProvider } from 'react-helmet-async';
 export {
+  NavLink,
+  Navigate,
+  Outlet,
   createSearchParams,
   generatePath,
   matchPath,
   matchRoutes,
-  Navigate,
-  NavLink,
-  Outlet,
   resolvePath,
   useLocation,
   useMatch,
@@ -32,9 +32,9 @@ export {
   useSelectedRoutes,
   useServerLoaderData,
 } from './appContext';
-export { renderClient, __getRoot } from './browser';
+export { __getRoot, renderClient } from './browser';
 export { LinkWithPrefetch as Link } from './link';
 export { useRouteData } from './routeContext';
-export type { ClientLoader } from './types';
+export type { ClientLoader, ClientLoaderFunctionArgs } from './types';
 export { __useFetcher } from './useFetcher';
 export { withRouter, type RouteComponentProps } from './withRouter';
