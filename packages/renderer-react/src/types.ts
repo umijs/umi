@@ -1,5 +1,5 @@
 import type { IhtmlPageOpts, ServerLoader } from '@umijs/server';
-import type { RouteMatch, RouteObject } from 'react-router-dom';
+import type { Params, RouteMatch, RouteObject } from 'react-router-dom';
 
 declare global {
   interface Window {
@@ -9,8 +9,9 @@ declare global {
   }
 }
 
-type ClientLoaderFunctionArgs = {
+export type ClientLoaderFunctionArgs = {
   serverLoader: ServerLoader;
+  params: Params<string>;
 };
 
 export type ClientLoader = ((
