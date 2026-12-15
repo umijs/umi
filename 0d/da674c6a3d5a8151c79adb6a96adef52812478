@@ -20,7 +20,7 @@ packages/bundler-utoopack/src/index.ts
   s_430ac4440b2a57::t_e614dff35bf7bb 6,75-82,84-86,88-91,95-124,137-140,142,144,201-204,206,208
   s_430ac4440b2a57::t_7c6ac5fde79de1 83,87,92-94,143,207
 packages/preset-umi/src/features/utoopack/utoopack.test.ts
-  s_430ac4440b2a57::t_4bf51ecb1226b7 186,202,222-232,239,242,297,305,311,318,338
+  s_430ac4440b2a57::t_4bf51ecb1226b7 186,202,222-232,222-224,225-232,239,242,297,305,311,318,338
 packages/preset-umi/src/features/ssr/webpack/webpack.ts
   s_430ac4440b2a57::t_c78817b9b9c6a5 66-69
   s_430ac4440b2a57::t_73e100b90501e7 61-65
