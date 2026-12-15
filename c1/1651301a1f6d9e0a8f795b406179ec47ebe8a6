@@ -1,0 +1,23 @@
+packages/bundler-utoopack/src/analyze.ts
+  s_430ac4440b2a57::t_ab84c938abda55 50-52
+packages/preset-umi/src/features/utoopack/utoopack.ts
+  s_430ac4440b2a57::t_4bf51ecb1226b7 80,84-89,96
+packages/preset-umi/src/features/utoopack/utoopack.test.ts
+  s_430ac4440b2a57::t_4bf51ecb1226b7 254-256,272-279,286,289,344,352,358,365,385
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c11651301a1f6d9e0a8f795b406179ec47ebe8a6",
+  "prompts": {},
+  "sessions": {
+    "s_430ac4440b2a57": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f6eb-fc2d-77f1-a119-993958c7da8b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}

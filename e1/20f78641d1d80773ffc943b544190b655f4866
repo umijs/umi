@@ -1,0 +1,21 @@
+packages/bundler-utoopack/package.json
+  s_430ac4440b2a57::t_f2c3ff886a45c1 25
+pnpm-lock.yaml
+  s_430ac4440b2a57::t_84339da2b9f528 2149-2150,22317-22318,22344-22345,22371-22372,22398-22399,22425-22426,22452-22453,22477-22478,22503-22504,22604-22605,22624,22641-22647
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e120f78641d1d80773ffc943b544190b655f4866",
+  "prompts": {},
+  "sessions": {
+    "s_430ac4440b2a57": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f6eb-fc2d-77f1-a119-993958c7da8b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}
