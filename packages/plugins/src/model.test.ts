@@ -54,6 +54,101 @@ test('subscribing many components does linear work and still broadcasts model up
   expect(container.textContent).toBe('1'.repeat(50));
 });
 
+test('a selector follows the selected record without waiting for a model update', () => {
+  let select: (id: string) => void;
+  let update: (records: Record<string, string>) => void;
+  const renders: string[] = [];
+  function useRecords() {
+    const [records, setRecords] = useState<Record<string, string>>({
+      a: 'First',
+      b: 'Second',
+    });
+    update = setRecords;
+    return records;
+  }
+  function RecordName() {
+    const [id, setId] = useState('a');
+    select = setId;
+    const name = useModel('records', (records) => records[id]);
+    renders.push(id + ':' + name);
+    return React.createElement('span', null, name);
+  }
+  act(() => {
+    root.render(
+      React.createElement(
+        Provider,
+        { models: { records: useRecords } },
+        React.createElement(RecordName),
+      ),
+    );
+  });
+  act(() => select('b'));
+  expect(renders).toEqual(['a:First', 'b:Second']);
+  act(() => update({ a: 'Changed', b: 'Second' }));
+  expect(renders).toHaveLength(2);
+  act(() => update({ a: 'Changed', b: 'First' }));
+  expect(container.textContent).toBe('First');
+  act(() => select('a'));
+  expect(container.textContent).toBe('Changed');
+});
+
+test('a suspended render keeps the visible record subscribed', () => {
+  const never = new Promise(() => {});
+  let update: (records: { a: string; b: string }) => void;
+  let select: (id: string) => void;
+  function useRecords() {
+    const [records, set] = useState({ a: 'one', b: 'two' });
+    update = set;
+    return records;
+  }
+  function Page() {
+    const [id, set] = useState('a');
+    select = set;
+    const title = useModel('records', (records) => records[id]);
+    if (id === 'b') throw never;
+    return React.createElement('span', null, title);
+  }
+  act(() =>
+    root.render(
+      React.createElement(
+        Provider,
+        { models: { records: useRecords } },
+        React.createElement(
+          React.Suspense,
+          { fallback: '...' },
+          React.createElement(Page),
+        ),
+      ),
+    ),
+  );
+  act(() => React.startTransition(() => select('b')));
+  expect(container.textContent).toBe('one');
+  act(() => update({ a: 'updated', b: 'two' }));
+  expect(container.textContent).toBe('updated');
+});
+
+test('equivalent inline selections keep their reference across renders', () => {
+  let rerender: () => void;
+  const values: { name: string }[] = [];
+  function Subscriber() {
+    const [, setCount] = useState(0);
+    rerender = () => setCount((n) => n + 1);
+    values.push(useModel('user', (user) => ({ name: user.name })));
+    return null;
+  }
+  act(() => {
+    root.render(
+      React.createElement(
+        Provider,
+        { models: { user: () => ({ name: 'Alice' }) } },
+        React.createElement(Subscriber),
+      ),
+    );
+  });
+  act(() => rerender());
+  expect(values[1]).toBe(values[0]);
+});
+
 test('a new subscriber catches model updates between render and subscription', () => {
   let count = 0;
   const models = { counter: () => ({ count }) };
