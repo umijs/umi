@@ -65,7 +65,7 @@ export default function InitialStateProvider(props: any) {
       path: '@@initialState.ts',
       content: api.appData.appJS?.exports.includes('getInitialState')
         ? `
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { getInitialState } from '@/app';
 
 export type InitialStateType = Awaited<ReturnType<typeof getInitialState>> | undefined;
@@ -78,12 +78,16 @@ const initState = {
 
 export default () => {
   const [state, setState] = useState(initState);
+  const version = useRef(0);
   const refresh = useCallback(async () => {
+    const current = ++version.current;
     setState((s) => ({ ...s, loading: true, error: undefined }));
     try {
       const ret = await getInitialState();
+      if (current !== version.current) return;
       setState((s) => ({ ...s, initialState: ret, loading: false }));
     } catch (e) {
+      if (current !== version.current) return;
       setState((s) => ({ ...s, error: e, loading: false }));
     }
   }, []);
@@ -92,6 +96,8 @@ export default () => {
     async (
       initialState: InitialStateType | ((initialState: InitialStateType) => InitialStateType),
     ) => {
+      // A manual update supersedes any pending refresh.
+      version.current++;
       setState((s) => {
         if (typeof initialState === 'function') {
           return { ...s, initialState: initialState(s.initialState), loading: false };
