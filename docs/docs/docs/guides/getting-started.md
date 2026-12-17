@@ -147,6 +147,10 @@ info  - generate files
   pnpm create umi --template electron
 ```
 
+`--template` 指定的是 `@umijs` 作用域下的模板名。例如，`electron` 和 `@umijs/electron-template` 都会解析为 `@umijs/electron-template`。
+
+在 `Pick Npm Registry` 提示中选择 `npm` 或 `taobao`（npmmirror）后，`create-umi` 会从所选源下载模板。目前不支持从私有源下载模板，也不支持指定其他作用域的包。
+
 ### 参数选项
 
 使用 `create-umi` 创建项目时，可用的参数如下：

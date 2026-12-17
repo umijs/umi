@@ -148,6 +148,10 @@ For users in China, it's advised to choose **pnpm + taobao source** for a signif
   pnpm create umi --template electron
 ```
 
+`--template` looks up templates in the `@umijs` scope. For example, both `electron` and `@umijs/electron-template` resolve to `@umijs/electron-template`.
+
+At the `Pick Npm Registry` prompt, select `npm` or `taobao` (npmmirror) to download the template from that registry. `create-umi` currently does not support private registries or packages outside the `@umijs` scope for template downloads.
+
 ### Command Options
 
 The following options are available when creating a project with `create-umi`:
