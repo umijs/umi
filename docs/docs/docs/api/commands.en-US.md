@@ -65,6 +65,8 @@ Pass a filename to `--export` to write JSONL directly to a file. Relative paths 
 ANALYZE=1 umi build --export bundle-analysis.jsonl
 ```
 
+To keep the previous report if analysis fails, pass the filename to `--export`. Umi replaces the file only after writing the new report. With `>`, the shell truncates the file before Umi starts. In CI, publish the report only if the command succeeds, since an existing file may be from a previous run.
+
 ## config
 
 Quickly view and modify configuration via the command line.

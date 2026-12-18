@@ -63,6 +63,8 @@ ANALYZE=1 umi build --export > bundle-analysis.jsonl
 ANALYZE=1 umi build --export bundle-analysis.jsonl
 ```
 
+如果分析失败时需要保留上一次的报告，请将文件名传给 `--export`。Umi 写完新报告后才会替换原文件。使用 `>` 时，Shell 会在 Umi 启动前清空已有文件。由于原文件可能仍是上一次的报告，CI 应仅在命令成功退出后发布报告。
+
 ## config
 
 通过命令行快速查看和修改配置。
