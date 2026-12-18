@@ -1,0 +1,110 @@
+jest.config.cjs
+  s_c6ca7165ec7bcc::t_16e326549a4d50 1,3-4,19
+packages/bundler-webpack/src/config/forkTSCheckerPlugin.test.ts
+  s_c6ca7165ec7bcc::t_97b1f6c4d0a3b1 58-61
+  s_c6ca7165ec7bcc::t_3c56e4d938ef2c 2-8
+  s_c6ca7165ec7bcc::t_8674ab26237117 22,26-29,46-47
+  s_c6ca7165ec7bcc::t_c1b342e663ac4f 1,9-21,23-25,30-45,48-57,62-64
+packages/umi/src/prettier.test.ts
+  s_c6ca7165ec7bcc::t_311d76a65f2229 1-13
+packages/plugins/src/qiankun/getMicroAppRouteComponent.test.ts
+  s_c6ca7165ec7bcc::t_4ed9c38cfacef0 6,25,54-55
+test/fixtures/normal/src/pages/index.tsx
+  s_c6ca7165ec7bcc::t_f2bdf9da10f495 7
+scripts/package.json
+  s_c6ca7165ec7bcc::t_c87bcfa0984752 7-9
+packages/bundler-webpack/src/config/forkTSCheckerPlugin.ts
+  s_c6ca7165ec7bcc::t_6f1e702aa8ee7e 13,15,20-21,23-24,26-30,33-43
+  s_c6ca7165ec7bcc::t_8674ab26237117 14,16-18,25,31-32
+packages/preset-umi/src/features/tmpFiles/history.test.ts
+  s_c6ca7165ec7bcc::t_4ed9c38cfacef0 8,16
+test/lib/transpileTypeScript.ts
+  s_c6ca7165ec7bcc::t_0360fdb24b8247 3-6
+  s_c6ca7165ec7bcc::t_4ed9c38cfacef0 1-2,7-22
+docs/docs/docs/api/config.en-US.md
+  s_c6ca7165ec7bcc::t_1a22b06282631f 743-744
+.gitignore
+  s_c6ca7165ec7bcc::t_5d58d95d656ac5 2,66
+packages/preset-umi/src/features/monorepo/redirect.test.ts
+  s_c6ca7165ec7bcc::t_0360fdb24b8247 110
+test/normal.e2e.ts
+  s_c6ca7165ec7bcc::t_1b5a15a67aa376 30-34
+packages/plugins/src/unocss.test.ts
+  s_c6ca7165ec7bcc::t_4ed9c38cfacef0 7,37
+jest.turbo.config.cjs
+  s_c6ca7165ec7bcc::t_16e326549a4d50 1,5-6,17
+codemod/jest.config.cjs
+  s_c6ca7165ec7bcc::t_16e326549a4d50 1,3-4,14
+packages/plugins/src/locale.test.ts
+  s_c6ca7165ec7bcc::t_4ed9c38cfacef0 6,22
+examples/test-test/package.json
+  s_c6ca7165ec7bcc::t_16e326549a4d50 19
+turbo.json
+  s_c6ca7165ec7bcc::t_16e326549a4d50 22
+examples/ant-design-pro/jest.config.cjs
+  s_c6ca7165ec7bcc::t_16e326549a4d50 1,3
+scripts/.internal/constants.ts
+  s_c6ca7165ec7bcc::t_16e326549a4d50 9
+jest.e2e.config.cjs
+  s_c6ca7165ec7bcc::t_16e326549a4d50 1,3-4,18
+  s_c6ca7165ec7bcc::t_1b5a15a67aa376 9
+docs/docs/docs/api/config.md
+  s_c6ca7165ec7bcc::t_1a22b06282631f 742-743
+packages/lint/src/config/eslint/typescript.test.ts
+  s_c6ca7165ec7bcc::t_311d76a65f2229 1-13,17
+  s_c6ca7165ec7bcc::t_1a22b06282631f 14-16
+packages/bundler-webpack/package.json
+  s_c6ca7165ec7bcc::t_d491d853e7ae91 36
+package.json
+  s_c6ca7165ec7bcc::t_6466c9c07bfbb4 150,155,160-165
+  s_c6ca7165ec7bcc::t_e310f2322ddfd1 46,128,144,149,151-154,156-159,166-170
+pnpm-lock.yaml
+  s_29527ad7f1a841::t_48d89efbbab06e 11-12,112,183-184,252,300,375,630,1010,1309,1714,1900,2244-2246,2276,2446,2449,2455,2584,2726,2973,3009,3168-3172,14554,14567,14807,14828,14848,14869,20366,20377,20379-20380,20387-20388,20435,20446,20449,20506,20518-20519,20522-20523,20588,20603-20604,20631,20645,20649,20684-20685,20692-20701,20708-20709,20716-20717,20724-20725,20732-20733,20740-20741,20748-20749,20756-20757,20764-20765,20772-20773,20780-20781,20788-20789,20796-20797,20804-20805,20812-20813,20820-20821,20828-20829,20836-20837,20844-20845,20857,20919,20923,20945,20949,21006,21010,21041,21047,21076,21093,21189-21190,21330,21347,21373,21390,21576,21585,21587-21589,27234,27247,27278,27287,28824,28885,28899,30106,30114,30129-30131,31428,31458,31461,31483-31484,31486,31508-31509,34160,34170,34177,34187,34197,34201,34204,34214,34252,34290,34611,35021,35031,35034,35040,35050,35053,39513,39526,40447,40482,40497,40505,40520,41700,41713,41715,41728,48298,48316,48325,48346,48361,48604,48617,48624,52456,52478,53083,53090-53091,53093,53100,53366-53367,53371-53391,53542,53549,53551,53556
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "b2297e2c9621c60068065d6c3b06afc03f56056f",
+  "prompts": {},
+  "sessions": {
+    "s_29527ad7f1a841": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f7ed-f015-7590-81f3-d562f309751d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    },
+    "s_c6ca7165ec7bcc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28714-90a3-7fe0-b546-485d7c156eb8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0360fdb24b8247": 3,
+    "t_057b2ddb4b131e": 5,
+    "t_16e326549a4d50": 4,
+    "t_1a22b06282631f": 5,
+    "t_1b5a15a67aa376": 5,
+    "t_311d76a65f2229": 5,
+    "t_3c56e4d938ef2c": 3,
+    "t_4ed9c38cfacef0": 3,
+    "t_5d58d95d656ac5": 5,
+    "t_6466c9c07bfbb4": 5,
+    "t_6f1e702aa8ee7e": 3,
+    "t_8674ab26237117": 3,
+    "t_97b1f6c4d0a3b1": 3,
+    "t_9be880d075cb76": 5,
+    "t_b1ea4ab881c5c3": 3,
+    "t_c1b342e663ac4f": 3,
+    "t_c87bcfa0984752": 5,
+    "t_cd59708c49f310": 5,
+    "t_d491d853e7ae91": 3,
+    "t_e310f2322ddfd1": 5,
+    "t_f2bdf9da10f495": 5
+  }
+}
