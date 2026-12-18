@@ -740,6 +740,8 @@ Note:
 
 Enable TypeScript type checking. Based on fork-ts-checker-webpack-plugin, configuration options can be found in [fork-ts-checker-webpack-plugin's Options](https://github.com/TypeStrong/fork-ts-checker-webpack-plugin#options).
 
+This plugin requires the classic Compiler API. When the project uses TypeScript 7 or later or has no TypeScript installation, Umi uses TypeScript 6 for webpack type checking. An explicit `forkTSChecker.typescript.typescriptPath` takes precedence. Run the project's `tsc --noEmit` to check against TypeScript 7 rules.
+
 ## hash
 
 - Type: `boolean`

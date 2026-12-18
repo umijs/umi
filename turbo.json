@@ -19,7 +19,7 @@
   "globalDependencies": [
     "tsconfig.base.json",
     "tsconfig.json",
-    "jest.config.ts",
+    "jest.config.cjs",
     ".father.base.ts"
   ]
 }

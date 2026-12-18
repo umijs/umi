@@ -1,6 +1,7 @@
-import { Config, createConfig } from 'umi/test';
+const { createConfig } = require('umi/test');
 
-export default {
+/** @type {import('umi/test').Config.InitialOptions} */
+module.exports = {
   ...createConfig(),
   testMatch: ['<rootDir>/src/**/*.test.ts'],
   transformIgnorePatterns: ['/node_modules/', '/compiled/'],
@@ -10,4 +11,4 @@ export default {
     '!**/compiled/**/*.{js,jsx}',
     '!**/fixtures/**/*.*',
   ],
-} as Config.InitialOptions;
+};

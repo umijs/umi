@@ -2,8 +2,8 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import React, { useContext } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import ts from 'typescript';
 import { Mustache } from 'umi/plugin-utils';
+import { transpileTypeScript } from '../../../../test/lib/transpileTypeScript';
 
 const AppContext = React.createContext<{ basename?: string }>({});
 
@@ -22,13 +22,7 @@ function renderMicroApp(
     'utf8',
   );
   const source = Mustache.render(template, {});
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      jsx: ts.JsxEmit.React,
-      esModuleInterop: true,
-    },
-  });
+  const outputText = transpileTypeScript(source, 'tsx');
   const exports: any = {};
   const imports = {
     react: React,
@@ -57,10 +51,8 @@ function renderMicroApp(
     join(__dirname, '../../libs/qiankun/master/common.ts'),
     'utf8',
   );
-  const compiled = ts.transpileModule(commonSource, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
-  });
-  new Function('require', 'exports', compiled.outputText)(
+  const compiled = transpileTypeScript(commonSource);
+  new Function('require', 'exports', compiled)(
     (name) =>
       name === './getMicroAppRouteComponent' ? exports : imports[name],
     common.exports,
