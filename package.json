@@ -43,7 +43,7 @@
     "sync:utoo": "umi-scripts syncUtoo",
     "test": "jest",
     "test:clean": "umi-scripts turbo test --no-cache --parallel -- --clearCache",
-    "test:e2e": "jest --config jest.e2e.config.ts",
+    "test:e2e": "jest --config jest.e2e.config.cjs",
     "tsc:check": "tsc --noEmit",
     "turbo:clean": "rimraf .turbo",
     "ui:build": "pnpm --filter @umijs/ui ui:build",
@@ -83,7 +83,6 @@
     "@types/resolve": "^1.20.2",
     "@types/rimraf": "3.0.2",
     "@types/tunnel": "^0.0.3",
-    "@typescript/native": "npm:typescript@^7.0.2",
     "@umijs/bundler-esbuild": "workspace:*",
     "@umijs/bundler-utils": "workspace:*",
     "@umijs/bundler-utoopack": "workspace:*",
@@ -114,7 +113,6 @@
     "openai": "^3.2.1",
     "playwright-chromium": "^1.29.2",
     "prettier": "^2.8.4",
-    "prettier-plugin-organize-imports": "^3.2.2",
     "prettier-plugin-packagejson": "^2.4.3",
     "qs": "^6.11.0",
     "react": "18.3.1",
@@ -124,11 +122,10 @@
     "resolve": "^1.22.0",
     "rimraf": "^3.0.2",
     "selenium-webdriver": "^4.8.1",
-    "ts-node": "^10.7.0",
     "tsx": "^4.8.1",
     "tunnel": "^0.0.6",
     "turbo": "1.9.3",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript": "7.1.2",
     "uglify-js": "^3.17.4",
     "umi": "workspace:*",
     "umi-scripts": "workspace:*",
@@ -144,11 +141,33 @@
     "pnpm": "8.15.9"
   },
   "//": {
-    "why-typescript-alias": "TypeScript 7 has no stable Compiler API; @typescript/native provides tsc while typescript aliases TypeScript 6 for API consumers.",
+    "why-typescript-extensions": "ESLint and Prettier plugins still use the classic TypeScript compiler and language service APIs.",
     "why-overrides-parcel-watcher": "https://github.com/parcel-bundler/watcher/issues/156",
     "why-overrides-browserslist": "See scripts/bundleDeps.ts"
   },
   "pnpm": {
+    "packageExtensions": {
+      "@typescript-eslint/eslint-plugin@5.62.0": {
+        "dependencies": {
+          "typescript": "6.0.3"
+        }
+      },
+      "@typescript-eslint/parser@5.62.0": {
+        "dependencies": {
+          "typescript": "6.0.3"
+        }
+      },
+      "@typescript-eslint/utils@5.62.0": {
+        "dependencies": {
+          "typescript": "6.0.3"
+        }
+      },
+      "prettier-plugin-organize-imports@^3.2.2": {
+        "dependencies": {
+          "typescript": "6.0.3"
+        }
+      }
+    },
     "peerDependencyRules": {
       "ignoreMissing": [
         "react",

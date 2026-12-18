@@ -107,7 +107,7 @@ test.each([
       expect(config.compilerOptions.paths['@/*']).toEqual(['./src/*']);
       writeFileSync(join(cwd, 'tsconfig.json'), JSON.stringify(config));
       const tsc = join(
-        dirname(require.resolve('@typescript/native/package.json')),
+        dirname(require.resolve('typescript/package.json')),
         'bin/tsc',
       );
       const result = spawnSync(

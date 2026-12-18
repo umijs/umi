@@ -4,7 +4,7 @@ import styles from './index.less';
 
 export default () => {
   return (
-    <div className={styles.container}>
+    <div id="demoContainer" className={styles.container}>
       <div className={styles.leftContainer}>
         <h2>Welcome to Remix!</h2>
         <p className={styles.p}>We're stoked that you're here. 🥳</p>

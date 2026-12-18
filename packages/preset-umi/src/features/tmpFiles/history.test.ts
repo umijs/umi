@@ -4,8 +4,8 @@ import { Mustache, winPath } from '@umijs/utils';
 import { readFileSync } from 'fs';
 import { createRequire } from 'module';
 import { join } from 'path';
-import ts from 'typescript';
 import { runInNewContext } from 'vm';
+import { transpileTypeScript } from '../../../../../test/lib/transpileTypeScript';
 
 function loadHistory(historyPath: string) {
   const template = readFileSync(
@@ -13,9 +13,7 @@ function loadHistory(historyPath: string) {
     'utf8',
   );
   const source = Mustache.render(template, { historyPath });
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS },
-  });
+  const outputText = transpileTypeScript(source);
   const mod = { exports: {} as any };
   runInNewContext(outputText, { exports: mod.exports, require });
   return mod.exports;
