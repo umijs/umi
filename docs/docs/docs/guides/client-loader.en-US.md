@@ -31,16 +31,16 @@ import { useClientLoaderData } from 'umi';
 
 export default function SomePage() {
   const { data } = useClientLoaderData();
-  return <div>{data}</div>;
+  return <div>{data?.message}</div>;
 }
 
 export async function clientLoader() {
-  const data = await fetch('/api/data');
-  return data;
+  const response = await fetch('/api/data');
+  return response.json();
 }
 ```
 
-As shown in the code above, the data returned by the `clientLoader` function can be obtained inside the component by calling `useClientLoaderData`.
+In this example, `/api/data` returns a JSON object such as `{ "message": "Hello, Umi!" }`. The page component uses `useClientLoaderData()` to access the parsed object and renders its `message` field.
 
 ## Optimization Effect
 
