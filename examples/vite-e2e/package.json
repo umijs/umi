@@ -19,6 +19,7 @@
   "devDependencies": {
     "cross-env": "^7.0.3",
     "cypress": "^12.0.0",
-    "start-server-and-test": "^1.15.2"
+    "start-server-and-test": "^1.15.2",
+    "typescript": "6.0.3"
   }
 }

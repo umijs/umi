@@ -452,6 +452,9 @@ importers:
       swagger-ui-dist:
         specifier: ^4.14.2
         version: 4.15.0
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
       umi-presets-pro:
         specifier: ^2.0.3
         version: 2.0.3(@types/react-dom@18.0.10)(@types/react@18.0.26)(antd@4.23.6)(react-dom@17.0.2)(react@17.0.2)(umi@packages+umi)
@@ -495,6 +498,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   examples/bug-mfsu-fast-refresh:
     dependencies:
@@ -634,6 +640,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   examples/create-umi-simple:
     dependencies:
@@ -656,6 +665,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   examples/diff-client-loader:
     dependencies:
@@ -760,6 +772,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.1
         version: 4.3.1
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   examples/mf-host:
     dependencies:
@@ -782,6 +797,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   examples/mf-remote:
     dependencies:
@@ -804,6 +822,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   examples/mfsu-circular-dependency:
     dependencies:
@@ -850,6 +871,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
       wait-on:
         specifier: ^6.0.1
         version: 6.0.1(debug@4.3.4)
@@ -978,6 +1002,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
       webpack:
         specifier: ^5.75.0
         version: 5.75.0(esbuild@0.17.19)(uglify-js@3.17.4)(webpack-cli@5.0.1)
@@ -1063,6 +1090,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
       wait-on:
         specifier: ^6.0.1
         version: 6.0.1(debug@4.3.4)
@@ -1188,6 +1218,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   examples/qiankun-slave-app2:
     dependencies:
@@ -1366,6 +1399,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   examples/vue-demo:
     dependencies:
@@ -1828,6 +1864,9 @@ importers:
       start-server-and-test:
         specifier: ^1.15.2
         version: 1.15.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   examples/with-utoopack-qiankun-slave:
     dependencies:

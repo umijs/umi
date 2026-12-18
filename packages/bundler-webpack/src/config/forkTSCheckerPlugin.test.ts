@@ -38,7 +38,7 @@ test('uses the classic compiler for projects on TypeScript 7', async () => {
 });
 
 test('prefers the project compiler when it provides the classic API', async () => {
-  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'umi-checker-')));
+  const cwd = mkdtempSync(join(tmpdir(), 'umi-checker-'));
   try {
     const dir = join(cwd, 'node_modules', 'typescript');
     mkdirSync(dir, { recursive: true });
@@ -46,7 +46,10 @@ test('prefers the project compiler when it provides the classic API', async () =
     writeFileSync(join(dir, 'package.json'), '{"version":"5.4.2"}');
     writeFileSync(compiler, 'throw new Error("loaded compiler eagerly");');
     const options = await getOptions(cwd);
-    expect(options.typescript.typescriptPath).toBe(compiler);
+    // Windows may use an 8.3 alias for the temporary directory.
+    expect(realpathSync.native(options.typescript.typescriptPath)).toBe(
+      realpathSync.native(compiler),
+    );
   } finally {
     rmSync(cwd, { force: true, recursive: true });
   }
