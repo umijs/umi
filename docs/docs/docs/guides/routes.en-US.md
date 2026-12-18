@@ -124,6 +124,17 @@ export default {
 
 Accessing `/` will redirect to `/list`, where `src/pages/list` will render the content.
 
+By default, the redirect drops the original query string, so `/?page=2` redirects to `/list`. Set `keepQuery: true` on the redirect route to preserve it and redirect to `/list?page=2` instead.
+
+```js
+export default {
+  routes: [
+    { path: '/', redirect: '/list', keepQuery: true },
+    { path: '/list', component: 'list' },
+  ],
+}
+```
+
 ### wrappers
 
 * Type: `string[]`
