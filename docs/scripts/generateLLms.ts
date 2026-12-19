@@ -17,7 +17,8 @@ async function generateLLms() {
     if (!isEnUS) {
       const mdContent = fs.readFileSync(mdPath, 'utf-8');
       const mdName = markdown.replace(/\.md$/, '');
-      const url = `https://umijs.org/${mdName}`; // 文档访问路径
+      const route = `docs/${mdName}`.replace(/\/index$/, '');
+      const url = `https://umijs.org/${route}`;
       const regex = /^# (.+)$/m; // 匹配文档一级标题
       let title = mdName;
       let contentFromHeading = ''; // frontmatter 之后的文档内容
