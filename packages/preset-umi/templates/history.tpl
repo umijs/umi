@@ -33,6 +33,15 @@ export function createHistory(opts: any) {
     replace(to, state) {
       h.replace(patchTo(to, h), state);
     },
+    go(delta) {
+      h.go(delta);
+    },
+    back() {
+      h.back();
+    },
+    forward() {
+      h.forward();
+    },
     get location() {
       return h.location;
     },

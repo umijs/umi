@@ -48,6 +48,29 @@ test.each(['/app', '/app/'])(
   },
 );
 
+test('forwards traversal calls to runtime history overrides', () => {
+  const generated = loadHistory('@umijs/history');
+  const navigator = generated.createHistory({
+    type: 'memory',
+    initialEntries: ['/first', '/second', '/third'],
+  });
+  const back = jest.spyOn(navigator, 'back');
+  const forward = jest.spyOn(navigator, 'forward');
+  const go = jest.spyOn(navigator, 'go');
+
+  generated.history.back();
+  expect(back).toHaveBeenCalledTimes(1);
+  expect(generated.history.location.pathname).toBe('/second');
+
+  generated.history.forward();
+  expect(forward).toHaveBeenCalledTimes(1);
+  expect(generated.history.location.pathname).toBe('/third');
+
+  generated.history.go(-2);
+  expect(go).toHaveBeenCalledWith(-2);
+  expect(generated.history.location.pathname).toBe('/first');
+});
+
 const rendererRequire = createRequire(
   require.resolve('@umijs/renderer-react/package.json'),
 );
