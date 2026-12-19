@@ -209,7 +209,7 @@ export default {
 };
 ```
 
-Configuration enabled, use in the route component:
+With `clientLoader` enabled, suppose `/api/data` returns a JSON object such as `{ "message": "Hello, Umi!" }`.
 
 ```jsx
 // pages/.../some_page.tsx
@@ -218,12 +218,12 @@ import { useClientLoaderData } from 'umi';
 
 export default function SomePage() {
   const { data } = useClientLoaderData();
-  return <div>{data}</div>;
+  return <div>{data?.message}</div>;
 }
 
 export async function clientLoader() {
-  const data = await fetch('/api/data');
-  return data;
+  const response = await fetch('/api/data');
+  return response.json();
 }
 ```
 

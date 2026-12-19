@@ -30,16 +30,16 @@ import { useClientLoaderData } from 'umi';
 
 export default function SomePage() {
   const { data } = useClientLoaderData();
-  return <div>{data}</div>;
+  return <div>{data?.message}</div>;
 }
 
 export async function clientLoader() {
-  const data = await fetch('/api/data');
-  return data;
+  const response = await fetch('/api/data');
+  return response.json();
 }
 ```
 
-如上代码，在 `clientLoader` 函数返回的数据，可以在组件内调用 `useClientLoaderData` 获取。
+本例中，`/api/data` 返回 JSON 对象 `{ "message": "Hello, Umi!" }`。页面组件通过 `useClientLoaderData()` 获取解析后的对象，并渲染其中的 `message` 字段。
 
 ## 优化效果
 
