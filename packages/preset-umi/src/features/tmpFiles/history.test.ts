@@ -110,6 +110,34 @@ test('keeps traversal methods saved before runtime overrides from recurring', ()
   expect(history.location.pathname).toBe('/second');
 });
 
+test.each([
+  { method: 'back', args: [], pathname: '/second' },
+  { method: 'forward', args: [], pathname: '/fourth' },
+  { method: 'go', args: [-2], pathname: '/first' },
+])(
+  'keeps direct overrides of history.$method local to the exported instance',
+  ({ method, args, pathname }) => {
+    const generated = loadHistory('@umijs/history');
+    const navigator = generated.createHistory({
+      type: 'memory',
+      initialEntries: ['/first', '/second', '/third', '/fourth'],
+      initialIndex: 2,
+    });
+    const { history } = generated;
+    const original = navigator[method];
+    const override = jest.fn(history[method]);
+    history[method] = override;
+
+    history[method](...args);
+    expect(override).toHaveBeenCalledTimes(1);
+    expect(history.location.pathname).toBe(pathname);
+    expect(navigator[method]).toBe(original);
+
+    generated.createHistory({ type: 'memory' });
+    expect(generated.history[method]).not.toBe(override);
+  },
+);
+
 const rendererRequire = createRequire(
   require.resolve('@umijs/renderer-react/package.json'),
 );
