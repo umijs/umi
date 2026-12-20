@@ -41,6 +41,22 @@ export async function clientLoader() {
 
 本例中，`/api/data` 返回 JSON 对象 `{ "message": "Hello, Umi!" }`。页面组件通过 `useClientLoaderData()` 获取解析后的对象，并渲染其中的 `message` 字段。
 
+### 读取动态路由参数
+
+从 Umi 4.7.47 开始，`clientLoader` 可以通过 `params` 读取匹配到的路径参数。例如，在 `/users/:id` 路由下访问 `/users/42?tab=profile` 时，`params.id` 为字符串 `'42'`，查询参数 `tab` 不包含在 `params` 中。将上例中的 `clientLoader` 替换为以下代码，即可请求 `/api/users/42`。
+
+```ts
+import type { ClientLoader } from 'umi';
+
+export const clientLoader: ClientLoader = async ({ params }) => {
+  const { id } = params;
+  if (!id) return null;
+
+  const response = await fetch(`/api/users/${encodeURIComponent(id)}`);
+  return response.json();
+};
+```
+
 ## 优化效果
 
 考虑一个三层嵌套路由的场景：
