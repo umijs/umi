@@ -25,6 +25,8 @@ export function createHistory(opts: any) {
   };
 {{/reactRouter5Compat}}
 
+  // Keep direct overrides local to the exported history.
+  const overrides: Partial<History> = {};
   history = {
     ...h,
     push(to, state) {
@@ -34,13 +36,22 @@ export function createHistory(opts: any) {
       h.replace(patchTo(to, h), state);
     },
     get go() {
-      return h.go;
+      return overrides.go ?? h.go;
+    },
+    set go(value) {
+      overrides.go = value;
     },
     get back() {
-      return h.back;
+      return overrides.back ?? h.back;
+    },
+    set back(value) {
+      overrides.back = value;
     },
     get forward() {
-      return h.forward;
+      return overrides.forward ?? h.forward;
+    },
+    set forward(value) {
+      overrides.forward = value;
     },
     get location() {
       return h.location;
