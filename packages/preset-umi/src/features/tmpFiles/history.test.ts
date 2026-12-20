@@ -71,6 +71,45 @@ test('forwards traversal calls to runtime history overrides', () => {
   expect(generated.history.location.pathname).toBe('/first');
 });
 
+test('keeps traversal methods saved before runtime overrides from recurring', () => {
+  const generated = loadHistory('@umijs/history');
+  const navigator = generated.createHistory({
+    type: 'memory',
+    initialEntries: ['/first', '/second', '/third'],
+  });
+  const { history } = generated;
+
+  const savedBack = history.back;
+  let backCalls = 0;
+  navigator.back = () => {
+    backCalls += 1;
+    savedBack();
+  };
+  history.back();
+  expect(backCalls).toBe(1);
+  expect(history.location.pathname).toBe('/second');
+
+  const savedForward = history.forward;
+  let forwardCalls = 0;
+  navigator.forward = () => {
+    forwardCalls += 1;
+    savedForward();
+  };
+  history.forward();
+  expect(forwardCalls).toBe(1);
+  expect(history.location.pathname).toBe('/third');
+
+  const savedGo = history.go;
+  let goCalls = 0;
+  navigator.go = (delta) => {
+    goCalls += 1;
+    savedGo(delta);
+  };
+  history.go(-1);
+  expect(goCalls).toBe(1);
+  expect(history.location.pathname).toBe('/second');
+});
+
 const rendererRequire = createRequire(
   require.resolve('@umijs/renderer-react/package.json'),
 );
