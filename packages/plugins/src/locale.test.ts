@@ -5,16 +5,19 @@ import { join } from 'path';
 import ts from 'typescript';
 import { runInNewContext } from 'vm';
 
-function loadLocale(useLocalStorage: boolean) {
+function loadLocale(useLocalStorage: boolean, separator = '-') {
   const template = readFileSync(
     join(__dirname, '../templates/locale/localeExports.tpl'),
     'utf8',
   );
   const source = Mustache.render(template, {
-    DefaultLocale: JSON.stringify('en-US'),
+    DefaultLocale: JSON.stringify(`en${separator}US`),
     UseLocalStorage: useLocalStorage,
-    BaseSeparator: '-',
-    LocaleList: ['en-US', 'fr-FR'].map((name) => ({ name, locale: name })),
+    BaseSeparator: separator,
+    LocaleList: ['en-US', 'fr-FR'].map((locale) => ({
+      name: locale.replace('-', separator),
+      locale,
+    })),
     EventEmitterPkg: 'event-emitter',
     reactIntlPkgPath: 'react-intl',
     warningPkgPath: 'warning',
@@ -73,3 +76,23 @@ test('reads and updates the stored language when persistence is enabled', () => 
   expect(localStorage.getItem('umi_locale')).toBe('en-US');
   expect(getLocale()).toBe('en-US');
 });
+
+test.each(['-', '_'])(
+  'updates the active locale when adding messages with separator %s',
+  (separator) => {
+    const { addLocale, setLocale, getIntl, event, LANG_CHANGE_EVENT } =
+      loadLocale(false, separator);
+    const active = `fr${separator}FR`;
+    setLocale(active, false);
+    const onChange = jest.fn();
+    event.on(LANG_CHANGE_EVENT, onChange);
+
+    addLocale(`en${separator}US`, { greeting: 'Hello' });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(getIntl().locale).toBe('fr-FR');
+
+    addLocale(active, { greeting: 'Bonjour' });
+    expect(onChange.mock.calls).toEqual([[active]]);
+    expect(getIntl().messages.greeting).toBe('Bonjour');
+  },
+);
