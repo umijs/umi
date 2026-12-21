@@ -124,9 +124,11 @@ export const addLocale = (
     momentLocale: momentLocale,
     {{#Antd}}antd,{{/Antd}}
   };
-   // 如果这是的 name 和当前的locale 相同需要重新设置一下，不然更新不了
-  if (locale === getLocale()) {
-    event.emit(LANG_CHANGE_EVENT, locale);
+  if (name === getLocale()) {
+    if (g_intl) {
+      setIntl(name);
+    }
+    event.emit(LANG_CHANGE_EVENT, name);
   }
 };
 
