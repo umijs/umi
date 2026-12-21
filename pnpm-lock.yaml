@@ -2146,8 +2146,8 @@ importers:
         specifier: workspace:*
         version: link:../bundler-webpack
       '@utoo/pack':
-        specifier: 1.6.23
-        version: 1.6.23(less-loader@11.1.0)(less@4.1.3)(postcss@8.4.35)(resolve-url-loader@5.0.0)(sass-loader@13.2.0)(sass@1.54.0)
+        specifier: 1.6.24
+        version: 1.6.24(less-loader@11.1.0)(less@4.1.3)(postcss@8.4.35)(resolve-url-loader@5.0.0)(sass-loader@13.2.0)(sass@1.54.0)
       compression:
         specifier: ^1.7.4
         version: 1.7.4
@@ -22340,8 +22340,8 @@ packages:
     dev: true
     optional: true
 
-  /@utoo/pack-darwin-arm64@1.6.23:
-    resolution: {integrity: sha512-Lr1dFUJx5n8FDYqqsSTLLukb94MqiuOvq/VM6S+av4FiyzDnV16378HmmFtMLVAwEVo53ILYRMoT2ft1PF/yiw==}
+  /@utoo/pack-darwin-arm64@1.6.24:
+    resolution: {integrity: sha512-vL5TB7iNEONvRAWQfDdmft6JdqEo+FSLNr5BrjYLsK6dF1mwTT4yznwkDIu47IFusOj2sR6fbKdK8R9bmyDtSQ==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [darwin]
@@ -22367,8 +22367,8 @@ packages:
     dev: true
     optional: true
 
-  /@utoo/pack-darwin-x64@1.6.23:
-    resolution: {integrity: sha512-hgo1M7tkHFctM6Ihpig2p9TA8E/FIoq2LWSR91IcjK3OIC5DjeqKTqjo3iacbetTCi7BWOA8LWeGeOatxWG0DA==}
+  /@utoo/pack-darwin-x64@1.6.24:
+    resolution: {integrity: sha512-Uin9JMJrUMWPtuAb5bw/FETU98tRA/VeVtnwqontRMFz23fAlsosu38Q+CMxzBZYGoE0DEg4hN4MlA6soqVzpg==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [darwin]
@@ -22394,8 +22394,8 @@ packages:
     dev: true
     optional: true
 
-  /@utoo/pack-linux-arm64-gnu@1.6.23:
-    resolution: {integrity: sha512-ZptqaiWQUMYqk0UQzHC1xhw1eHqi9erNoVJ4AQZNxXqQ4Iu4FkQdCLG6L7+fe7K+kCK1T07wN3h+shH4Kft0mQ==}
+  /@utoo/pack-linux-arm64-gnu@1.6.24:
+    resolution: {integrity: sha512-w6Qb88fnBaKrln2l22aK10PdWj2IOCDgygK/Uv8/m5x0JKEbkM0GzYRe05vbbpmjjibn7YNsgR8y0xt7YJvYbA==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [linux]
@@ -22421,8 +22421,8 @@ packages:
     dev: true
     optional: true
 
-  /@utoo/pack-linux-arm64-musl@1.6.23:
-    resolution: {integrity: sha512-FF/8e9byXJC9jyrUj2AoQPEaI5X0O9arxA6bg+ot7ll4ANfB2o+YXFXjwgiwy4CvJVROYte/LDNBq7DSLf7ClA==}
+  /@utoo/pack-linux-arm64-musl@1.6.24:
+    resolution: {integrity: sha512-OfnVNFJQ38B4y1Ix5+xa8YpTY8jY2JkhRVdkgtUHAlW8X011uWWe4XWc/eMOSHh8AHtNa2hYXXqPCq8L3rX5gA==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [linux]
@@ -22448,8 +22448,8 @@ packages:
     dev: true
     optional: true
 
-  /@utoo/pack-linux-x64-gnu@1.6.23:
-    resolution: {integrity: sha512-nnLj71skV8jqdpRiwEGc6UJbGMNTJWWRYN7uQC8ltrFIMYhHQlM1lkw+mv228jL7GzCBIw07CJlHqN4t4DI7AA==}
+  /@utoo/pack-linux-x64-gnu@1.6.24:
+    resolution: {integrity: sha512-BaK2ZOYlIW9M/XY4VssHn48MgjyQRe2aQql+sxFs9TUk5WYbkf8tCZ652CPlq/x7KqiNXnLmC95Hu8Dl3pEYFg==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [linux]
@@ -22475,8 +22475,8 @@ packages:
     dev: true
     optional: true
 
-  /@utoo/pack-linux-x64-musl@1.6.23:
-    resolution: {integrity: sha512-xAyYSpwcFxUz2i3Ty+xN5nEd0s7JgZeaT6in1rmowdNfBRevwJJ8hiXiYoDgbpfbqio5oQGvoZlsISBDmIwK5w==}
+  /@utoo/pack-linux-x64-musl@1.6.24:
+    resolution: {integrity: sha512-H2bpLRSHhU8yAVjtLHNBCthyTGu2PAsuoSJbpbDI5WjXDYC8p5hk52ONsQA3bk2fgST09cERgWXBL1YRbhFU4A==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [linux]
@@ -22500,8 +22500,8 @@ packages:
       picocolors: 1.1.1
     dev: true
 
-  /@utoo/pack-shared@1.6.23:
-    resolution: {integrity: sha512-Aj/zRq7yXx3BlllBN11B1EWOMD8DyYJHPURTuuGRPYSMXf9eXlebydLQKjkIifzqzcwBdtne4SbWTZTOaR3KlA==}
+  /@utoo/pack-shared@1.6.24:
+    resolution: {integrity: sha512-f299RHQMXZ5LFltU5Y9gjaaU8a0rsF0Vt2xKcFDokHon7rvrIlyDAvjOUfUeJDisUZDtx7iGrg1mYCmi8IvAXw==}
     engines: {node: '>= 20'}
     dependencies:
       '@babel/code-frame': 7.22.5
@@ -22526,8 +22526,8 @@ packages:
     dev: true
     optional: true
 
-  /@utoo/pack-win32-x64-msvc@1.6.23:
-    resolution: {integrity: sha512-CMEj2w4AH6yAeMm8eCfBz3gp47h1MMbICUE4NA5ITxF+WYRyWUb7Sqq90GdOkXeKzBojVwC5JUF7daRyQFqa5A==}
+  /@utoo/pack-win32-x64-msvc@1.6.24:
+    resolution: {integrity: sha512-keAujVUMFF22rcOrnyHreqx+yNNBv6jILPpb1hoDOChVAXTc+4hg/eq6n6TIiAmSIviFNM0SKqc9pPq5PMOBdg==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [win32]
@@ -22627,8 +22627,8 @@ packages:
       - utf-8-validate
     dev: true
 
-  /@utoo/pack@1.6.23(less-loader@11.1.0)(less@4.1.3)(postcss@8.4.35)(resolve-url-loader@5.0.0)(sass-loader@13.2.0)(sass@1.54.0):
-    resolution: {integrity: sha512-IsttniUQtOWk6OYfl4Ej+jB3ygtItvmeGK2EylfcG2TDOGz9Opb0kg/1IMM1AvIJtlMt3nuy6A0obp86/PEwQg==}
+  /@utoo/pack@1.6.24(less-loader@11.1.0)(less@4.1.3)(postcss@8.4.35)(resolve-url-loader@5.0.0)(sass-loader@13.2.0)(sass@1.54.0):
+    resolution: {integrity: sha512-YVnd/o9a2TWBu134ZheSg5F0eod1Yl0dRZAqgCF4PeGBHZDETJ5Cw6HGoaPC2Qau8SjKbHK1dj0TbiU1p94yBA==}
     engines: {node: '>= 20'}
     peerDependencies:
       less: ^4.0.0
@@ -22647,7 +22647,7 @@ packages:
       '@hono/node-ws': 1.3.2(@hono/node-server@2.1.13)(hono@4.12.7)
       '@jridgewell/trace-mapping': 0.3.31
       '@swc/helpers': 0.5.23
-      '@utoo/pack-shared': 1.6.23
+      '@utoo/pack-shared': 1.6.24
       browserslist: 4.28.2
       domparser-rs: 0.0.7
       find-up: 4.1.0
@@ -22664,13 +22664,13 @@ packages:
       semver: 7.7.4
       ws: 8.18.3
     optionalDependencies:
-      '@utoo/pack-darwin-arm64': 1.6.23
-      '@utoo/pack-darwin-x64': 1.6.23
-      '@utoo/pack-linux-arm64-gnu': 1.6.23
-      '@utoo/pack-linux-arm64-musl': 1.6.23
-      '@utoo/pack-linux-x64-gnu': 1.6.23
-      '@utoo/pack-linux-x64-musl': 1.6.23
-      '@utoo/pack-win32-x64-msvc': 1.6.23
+      '@utoo/pack-darwin-arm64': 1.6.24
+      '@utoo/pack-darwin-x64': 1.6.24
+      '@utoo/pack-linux-arm64-gnu': 1.6.24
+      '@utoo/pack-linux-arm64-musl': 1.6.24
+      '@utoo/pack-linux-x64-gnu': 1.6.24
+      '@utoo/pack-linux-x64-musl': 1.6.24
+      '@utoo/pack-win32-x64-msvc': 1.6.24
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
