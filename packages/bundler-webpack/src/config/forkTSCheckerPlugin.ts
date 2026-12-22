@@ -1,5 +1,4 @@
 import Config from '@umijs/bundler-webpack/compiled/webpack-5-chain';
-import ForkTSCheckerPlugin from 'fork-ts-checker-webpack-plugin';
 import { Env, IConfig } from '../types';
 
 interface IOpts {
@@ -18,6 +17,9 @@ export async function addForkTSCheckerPlugin(opts: IOpts) {
       userConfig.forkTSChecker.typescript.typescriptPath =
         require.resolve('typescript');
     }
+    const forkTSCheckerModule = require('fork-ts-checker-webpack-plugin');
+    const ForkTSCheckerPlugin =
+      forkTSCheckerModule.default || forkTSCheckerModule;
     config
       .plugin('fork-ts-checker-plugin')
       .use(ForkTSCheckerPlugin, [userConfig.forkTSChecker]);
