@@ -9,22 +9,60 @@ import {
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { Env } from '../types';
-import { addForkTSCheckerPlugin } from './forkTSCheckerPlugin';
 
-async function getOptions(cwd: string, forkTSChecker = {}) {
+async function getPlugin(cwd: string, userConfig: import('../types').IConfig) {
+  const { addForkTSCheckerPlugin } = require('./forkTSCheckerPlugin');
   const config = new Config();
   await addForkTSCheckerPlugin({
     cwd,
     config,
     env: Env.production,
-    userConfig: { forkTSChecker },
+    userConfig,
   });
-  if (!config.plugins.has('fork-ts-checker-plugin')) return;
-  return config.plugin('fork-ts-checker-plugin').get('args')[0];
+  return config.plugins.get('fork-ts-checker-plugin');
 }
 
-test('skips the plugin when TypeScript checking is disabled', async () => {
-  expect(await getOptions(__dirname, { typescript: false })).toBeUndefined();
+async function getOptions(cwd: string, forkTSChecker = {}) {
+  const plugin = await getPlugin(cwd, { forkTSChecker });
+  return plugin.get('args')[0];
+}
+
+describe('lazy loading fork-ts-checker-webpack-plugin', () => {
+  afterEach(() => {
+    jest.resetModules();
+    jest.dontMock('fork-ts-checker-webpack-plugin');
+  });
+
+  it.each([
+    {},
+    { forkTSChecker: false },
+    { forkTSChecker: { typescript: false } },
+  ])('does not load or register the plugin for %j', async (userConfig) => {
+    const loader = jest.fn(() => jest.fn());
+    jest.doMock('fork-ts-checker-webpack-plugin', loader);
+
+    await jest.isolateModulesAsync(async () => {
+      expect(await getPlugin(__dirname, userConfig)).toBeUndefined();
+      expect(loader).not.toHaveBeenCalled();
+    });
+  });
+
+  it.each(['commonjs', 'default'])(
+    'loads and registers the %s export when enabled',
+    async (format) => {
+      const MockPlugin = jest.fn();
+      const loader = jest.fn(() =>
+        format === 'default' ? { default: MockPlugin } : MockPlugin,
+      );
+      jest.doMock('fork-ts-checker-webpack-plugin', loader);
+
+      await jest.isolateModulesAsync(async () => {
+        const plugin = await getPlugin(__dirname, { forkTSChecker: {} });
+        expect(loader).toHaveBeenCalledTimes(1);
+        expect(plugin.get('plugin')).toBe(MockPlugin);
+      });
+    },
+  );
 });
 
 test('uses the classic compiler for projects on TypeScript 7', async () => {

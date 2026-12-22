@@ -31,16 +31,32 @@ import { useClientLoaderData } from 'umi';
 
 export default function SomePage() {
   const { data } = useClientLoaderData();
-  return <div>{data}</div>;
+  return <div>{data?.message}</div>;
 }
 
 export async function clientLoader() {
-  const data = await fetch('/api/data');
-  return data;
+  const response = await fetch('/api/data');
+  return response.json();
 }
 ```
 
-As shown in the code above, the data returned by the `clientLoader` function can be obtained inside the component by calling `useClientLoaderData`.
+In this example, `/api/data` returns a JSON object such as `{ "message": "Hello, Umi!" }`. The page component uses `useClientLoaderData()` to access the parsed object and renders its `message` field.
+
+### Reading dynamic route parameters
+
+Starting with Umi 4.7.47, `clientLoader` receives the matched path parameters in `params`. For example, when `/users/42?tab=profile` matches `/users/:id`, `params.id` is the string `'42'`. The query parameter `tab` is not part of `params`. Replace the previous `clientLoader` with the following code to fetch `/api/users/42`.
+
+```ts
+import type { ClientLoader } from 'umi';
+
+export const clientLoader: ClientLoader = async ({ params }) => {
+  const { id } = params;
+  if (!id) return null;
+
+  const response = await fetch(`/api/users/${encodeURIComponent(id)}`);
+  return response.json();
+};
+```
 
 ## Optimization Effect
 

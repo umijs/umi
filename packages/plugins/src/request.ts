@@ -49,7 +49,7 @@ import {
   PaginatedResult,
 } from '{{{umiRequestPath}}}/es/types';
 
-type ResultWithData< T = any > = { {{resultDataType}} [key: string]: any };
+type ResultWithData< T = any > = { {{{resultDataType}}} [key: string]: any };
 
 function useRequest<
   R = any,
@@ -300,11 +300,12 @@ export type {
     let dataField = api.config.request?.dataField;
     if (dataField === undefined) dataField = 'data';
     const isEmpty = dataField === '';
+    const field = JSON.stringify(dataField);
     const formatResult = isEmpty
       ? `result => result`
-      : `result => result?.${dataField}`;
-    const resultDataType = isEmpty ? dataField : `${dataField}?: T;`;
-    const resultDataField = isEmpty ? dataField : `['${dataField}']`;
+      : `result => result?.[${field}]`;
+    const resultDataType = isEmpty ? dataField : `${field}?: T;`;
+    const resultDataField = isEmpty ? dataField : `[${field}]`;
     api.writeTmpFile({
       path: 'request.ts',
       content: Mustache.render(requestTpl, {
