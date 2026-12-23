@@ -421,7 +421,6 @@ export const SelectLang: React.FC<SelectLangProps> = (props) => {
 
   const allLangUIConfig =
     postLocalesData?.(defaultLangUConfig) || defaultLangUConfig;
-  const selectedLocale = allLangUIConfig.find((item) => item.lang === selectedLang);
   const handleClick = onItemClick
     ? (params: ClickParam) => onItemClick(params)
     : changeLang;
@@ -480,7 +479,7 @@ export const SelectLang: React.FC<SelectLangProps> = (props) => {
   return (
     <HeaderDropdown {...dropdownProps} placement="bottomRight" {...restProps}>
       <span className={globalIconClassName} style={inlineStyle}>
-        <i className="anticon" title={selectedLocale?.title}>
+        <i className="anticon" title={allLangUIConfig[selectedLang]?.title}>
           { icon ?
             icon : (
             <svg

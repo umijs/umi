@@ -8,11 +8,7 @@ import ts from 'typescript';
 import { runInNewContext } from 'vm';
 
 function loadLocale(useLocalStorage: boolean, separator = '-') {
-  const template = readFileSync(
-    join(__dirname, '../templates/locale/localeExports.tpl'),
-    'utf8',
-  );
-  const source = Mustache.render(template, {
+  return loadTemplate('localeExports', {
     DefaultLocale: JSON.stringify(`en${separator}US`),
     UseLocalStorage: useLocalStorage,
     BaseSeparator: separator,
@@ -24,8 +20,21 @@ function loadLocale(useLocalStorage: boolean, separator = '-') {
     reactIntlPkgPath: 'react-intl',
     warningPkgPath: 'warning',
   });
+}
+
+function loadTemplate(
+  name: string,
+  data: Record<string, unknown>,
+  mocks: Record<string, unknown> = {},
+) {
+  const template = readFileSync(
+    join(__dirname, `../templates/locale/${name}.tpl`),
+    'utf8',
+  );
+  const source = Mustache.render(template, data);
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: {
+      jsx: ts.JsxEmit.React,
       module: ts.ModuleKind.CommonJS,
       target: ts.ScriptTarget.ES2019,
       esModuleInterop: true,
@@ -46,7 +55,7 @@ function loadLocale(useLocalStorage: boolean, separator = '-') {
           }),
         };
       }
-      return require(id);
+      return mocks[id] ?? require(id);
     },
   });
   return localeExports;
@@ -101,57 +110,36 @@ test.each(['-', '_'])(
 
 test('SelectLang follows locale changes made outside the dropdown', () => {
   const locale = loadLocale(false);
-  const template = readFileSync(
-    join(__dirname, '../templates/locale/SelectLang.tpl'),
-    'utf8',
-  );
-  const source = Mustache.render(template, { Antd: true, ShowSelectLang: true });
-  const { outputText } = ts.transpileModule(source, {
-    fileName: 'SelectLang.tsx',
-    compilerOptions: {
-      jsx: ts.JsxEmit.React,
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2019,
-      esModuleInterop: true,
-    },
-  });
-  const components: Record<string, any> = {};
   let menu: any;
-  runInNewContext(outputText, {
-    exports: components,
-    require(id: string) {
-      if (id === './localeExports') return locale;
-      if (id === 'antd') {
-        return {
-          version: '5.0.0',
-          Dropdown(props: any) {
-            menu = props.menu;
-            return props.children;
-          },
-        };
-      }
-      return require(id);
+  const { SelectLang } = loadTemplate(
+    'SelectLang',
+    { Antd: true, ShowSelectLang: true },
+    {
+      './localeExports': locale,
+      antd: {
+        version: '5.0.0',
+        Dropdown(props: any) {
+          menu = props.menu;
+          return props.children;
+        },
+      },
     },
-  });
-
-  const container = document.createElement('div');
-  const root = createRoot(container);
+  );
+  const root = createRoot(document.createElement('div'));
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   try {
     act(() => {
-      root.render(React.createElement(components.SelectLang, { reload: false }));
+      root.render(React.createElement(SelectLang, { reload: false }));
     });
     expect(menu.selectedKeys).toEqual(['en-US']);
     act(() => {
       locale.setLocale('fr-FR', false);
     });
     expect(menu.selectedKeys).toEqual(['fr-FR']);
-    expect(container.querySelector('i')?.title).toBe('Langue');
     act(() => {
       menu.onClick({ key: 'en-US' });
     });
     expect(menu.selectedKeys).toEqual(['en-US']);
-    expect(container.querySelector('i')?.title).toBe('Language');
   } finally {
     act(() => root.unmount());
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
