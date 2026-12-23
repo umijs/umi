@@ -102,9 +102,10 @@ export const localeInfo: {[key: string]: any} = {
 export const addLocale = (
   name: string,
   messages: Object,
-  extraLocales: {
-    momentLocale:string;
-    antd: import('antd/es/locale').Locale
+  extraLocales?: {
+    momentLocale?: string;
+    {{#Antd}}antd?: import('antd/es/locale').Locale;{{/Antd}}
+    {{^Antd}}antd?: unknown;{{/Antd}}
   },
 ) => {
   if (!name) {
