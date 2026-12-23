@@ -2,6 +2,8 @@
 import { Mustache } from '@umijs/utils';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
 import ts from 'typescript';
 import { runInNewContext } from 'vm';
 
@@ -96,3 +98,62 @@ test.each(['-', '_'])(
     expect(getIntl().messages.greeting).toBe('Bonjour');
   },
 );
+
+test('SelectLang follows locale changes made outside the dropdown', () => {
+  const locale = loadLocale(false);
+  const template = readFileSync(
+    join(__dirname, '../templates/locale/SelectLang.tpl'),
+    'utf8',
+  );
+  const source = Mustache.render(template, { Antd: true, ShowSelectLang: true });
+  const { outputText } = ts.transpileModule(source, {
+    fileName: 'SelectLang.tsx',
+    compilerOptions: {
+      jsx: ts.JsxEmit.React,
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2019,
+      esModuleInterop: true,
+    },
+  });
+  const components: Record<string, any> = {};
+  let menu: any;
+  runInNewContext(outputText, {
+    exports: components,
+    require(id: string) {
+      if (id === './localeExports') return locale;
+      if (id === 'antd') {
+        return {
+          version: '5.0.0',
+          Dropdown(props: any) {
+            menu = props.menu;
+            return props.children;
+          },
+        };
+      }
+      return require(id);
+    },
+  });
+
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  try {
+    act(() => {
+      root.render(React.createElement(components.SelectLang, { reload: false }));
+    });
+    expect(menu.selectedKeys).toEqual(['en-US']);
+    act(() => {
+      locale.setLocale('fr-FR', false);
+    });
+    expect(menu.selectedKeys).toEqual(['fr-FR']);
+    expect(container.querySelector('i')?.title).toBe('Langue');
+    act(() => {
+      menu.onClick({ key: 'en-US' });
+    });
+    expect(menu.selectedKeys).toEqual(['en-US']);
+    expect(container.querySelector('i')?.title).toBe('Language');
+  } finally {
+    act(() => root.unmount());
+    delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  }
+});

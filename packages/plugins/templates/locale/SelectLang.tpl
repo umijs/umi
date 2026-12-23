@@ -4,7 +4,7 @@ import { Menu, version, Dropdown } from 'antd';
 import { ClickParam } from 'antd/{{{antdFiles}}}/menu';
 import { DropDownProps } from 'antd/{{{antdFiles}}}/dropdown';
 {{/Antd}}
-import { getLocale, getAllLocales, setLocale } from './localeExports';
+import { event, LANG_CHANGE_EVENT, getLocale, getAllLocales, setLocale } from './localeExports';
 
 {{#Antd}}
 export interface HeaderDropdownProps extends DropDownProps {
@@ -396,9 +396,16 @@ export const SelectLang: React.FC<SelectLangProps> = (props) => {
 } = props;
   const [selectedLang, setSelectedLang] = useState(() => getLocale());
 
+  React.useEffect(() => {
+    event.on(LANG_CHANGE_EVENT, setSelectedLang);
+    setSelectedLang(getLocale());
+    return () => {
+      event.off(LANG_CHANGE_EVENT, setSelectedLang);
+    };
+  }, []);
+
   const changeLang = ({ key }: ClickParam): void => {
     setLocale(key, reload);
-    setSelectedLang(getLocale())
   };
 
 
@@ -414,6 +421,7 @@ export const SelectLang: React.FC<SelectLangProps> = (props) => {
 
   const allLangUIConfig =
     postLocalesData?.(defaultLangUConfig) || defaultLangUConfig;
+  const selectedLocale = allLangUIConfig.find((item) => item.lang === selectedLang);
   const handleClick = onItemClick
     ? (params: ClickParam) => onItemClick(params)
     : changeLang;
@@ -472,7 +480,7 @@ export const SelectLang: React.FC<SelectLangProps> = (props) => {
   return (
     <HeaderDropdown {...dropdownProps} placement="bottomRight" {...restProps}>
       <span className={globalIconClassName} style={inlineStyle}>
-        <i className="anticon" title={allLangUIConfig[selectedLang]?.title}>
+        <i className="anticon" title={selectedLocale?.title}>
           { icon ?
             icon : (
             <svg
