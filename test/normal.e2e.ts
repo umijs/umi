@@ -27,8 +27,11 @@ test('normal e2e', async () => {
     await expect(page).toMatchText('#demoApp', ' Demos In This App ');
 
     // 样式判断
-    const element = await page.$('.container___B5qAY');
-    expect(element).toMatchComputedStyle('width', '1024px');
+    await expect(page).toMatchComputedStyle(
+      '#demoContainer',
+      'width',
+      '1024px',
+    );
 
     // 日志检查
     expect(logs.some((msg) => msg.match('hello e2e'))).toBe(true);

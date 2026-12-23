@@ -3,8 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { PassThrough } from 'stream';
-import ts from 'typescript';
 import { runInNewContext } from 'vm';
+import { transpileTypeScript } from '../../../test/lib/transpileTypeScript';
 
 let cwd: string;
 
@@ -34,9 +34,8 @@ function setup(env = 'development') {
     .fn()
     .mockReturnValueOnce(initialRun)
     .mockReturnValue(watcher);
-  const { outputText } = ts.transpileModule(
+  const outputText = transpileTypeScript(
     readFileSync(join(__dirname, 'unocss.ts'), 'utf8'),
-    { compilerOptions: { module: ts.ModuleKind.CommonJS } },
   );
   const exports: Record<string, any> = {};
   runInNewContext(outputText, {

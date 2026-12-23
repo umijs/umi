@@ -1,8 +1,9 @@
-import { Config, createConfig } from 'umi/test';
+const { createConfig } = require('umi/test');
 
 const cwd = process.cwd();
 
-export default {
+/** @type {import('umi/test').Config.InitialOptions} */
+module.exports = {
   ...createConfig(),
   rootDir: cwd,
   testMatch: ['<rootDir>/src/**/*.test.ts'],
@@ -13,4 +14,4 @@ export default {
   ],
   transformIgnorePatterns: ['/node_modules/', '/compiled/'],
   cacheDirectory: `${cwd}/.jest-cache`,
-} as Config.InitialOptions;
+};

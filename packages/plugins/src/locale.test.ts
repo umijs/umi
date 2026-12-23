@@ -2,8 +2,8 @@
 import { Mustache } from '@umijs/utils';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import ts from 'typescript';
 import { runInNewContext } from 'vm';
+import { transpileTypeScript } from '../../../test/lib/transpileTypeScript';
 
 function loadLocale(useLocalStorage: boolean, separator = '-') {
   const template = readFileSync(
@@ -22,13 +22,7 @@ function loadLocale(useLocalStorage: boolean, separator = '-') {
     reactIntlPkgPath: 'react-intl',
     warningPkgPath: 'warning',
   });
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2019,
-      esModuleInterop: true,
-    },
-  });
+  const outputText = transpileTypeScript(source);
   const localeExports: Record<string, any> = {};
   runInNewContext(outputText, {
     exports: localeExports,

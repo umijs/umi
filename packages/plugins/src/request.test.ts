@@ -1,5 +1,5 @@
 import { runInNewContext } from 'vm';
-import * as ts from 'typescript';
+import { transpileTypeScript } from '../../../test/lib/transpileTypeScript';
 import request from './request';
 
 function getFormatResult(dataField?: string) {
@@ -16,14 +16,7 @@ function getFormatResult(dataField?: string) {
   const { content } = api.writeTmpFile.mock.calls
     .map(([file]) => file)
     .find((file) => file.path === 'request.ts');
-  const { diagnostics, outputText } = ts.transpileModule(content, {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2020,
-    },
-    reportDiagnostics: true,
-  });
-  expect(diagnostics).toEqual([]);
+  const outputText = transpileTypeScript(content);
 
   const runtime = {
     exports: {} as { useRequest: () => (value: unknown) => unknown },

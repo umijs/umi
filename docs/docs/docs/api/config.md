@@ -739,6 +739,8 @@ reactCompiler: {
 
 开启 TypeScript 的类型检查。基于 fork-ts-checker-webpack-plugin，配置项可参考 [fork-ts-checker-webpack-plugin 的 Options](https://github.com/TypeStrong/fork-ts-checker-webpack-plugin#options)。
 
+此插件依赖旧版 Compiler API。项目使用 TypeScript 7 及以上版本或未安装 TypeScript 时，Umi 会用 TypeScript 6 执行 webpack 类型检查。显式配置的 `forkTSChecker.typescript.typescriptPath` 优先。若要按项目的 TypeScript 7 规则检查，请运行项目的 `tsc --noEmit`。
+
 ## hash
 
 - 类型：`boolean`

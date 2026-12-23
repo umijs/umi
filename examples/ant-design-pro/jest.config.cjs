@@ -1,6 +1,6 @@
-import { configUmiAlias, createConfig } from '@umijs/max/test';
+const { configUmiAlias, createConfig } = require('@umijs/max/test');
 
-export default async () => {
+module.exports = async () => {
   const config = await configUmiAlias({
     ...createConfig({
       target: 'browser',

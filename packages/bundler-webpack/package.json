@@ -33,6 +33,7 @@
     "@svgr/plugin-jsx": "^6.5.1",
     "@svgr/plugin-svgo": "^6.5.1",
     "@types/hapi__joi": "17.1.9",
+    "@typescript/typescript6": "6.0.2",
     "@umijs/babel-preset-umi": "workspace:*",
     "@umijs/bundler-utils": "workspace:*",
     "@umijs/case-sensitive-paths-webpack-plugin": "^1.0.1",

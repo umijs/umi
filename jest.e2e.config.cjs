@@ -1,10 +1,12 @@
-import { Config, createConfig } from 'umi/test';
+const { createConfig } = require('umi/test');
 
-export default {
+/** @type {import('umi/test').Config.InitialOptions} */
+module.exports = {
   ...createConfig(),
   preset: 'jest-playwright-preset',
   setupFilesAfterEnv: ['expect-playwright'],
   testMatch: ['**/*.e2e.ts'],
+  transformIgnorePatterns: ['/node_modules/', '/compiled/'],
   modulePathIgnorePatterns: [
     '<rootDir>/packages/.+/compiled',
     '<rootDir>/packages/.+/fixtures',
@@ -13,4 +15,4 @@ export default {
   moduleNameMapper: {
     'test-utils': '<rootDir>/test/lib/testUtils.ts',
   },
-} as Config.InitialOptions;
+};
