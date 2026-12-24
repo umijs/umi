@@ -2,21 +2,19 @@ import { createHashHistory, createMemoryHistory, createBrowserHistory, type Hist
 import type { UmiHistory } from './historyIntelli';
 
 let history: UmiHistory;
-let basename: string = '/';
+
 export function createHistory(opts: any) {
+  const basename = opts.basename || '/';
   let h;
   if (opts.type === 'hash') {
     h = createHashHistory();
   } else if (opts.type === 'memory') {
     h = createMemoryHistory({
       ...opts,
-      initialEntries: opts.initialEntries ?? [opts.basename || '/'],
+      initialEntries: opts.initialEntries ?? [basename],
     });
   } else {
     h = createLocalBrowserHistory();
-  }
-  if (opts.basename) {
-    basename = opts.basename;
   }
 
 {{#reactRouter5Compat}}
@@ -30,10 +28,10 @@ export function createHistory(opts: any) {
   history = {
     ...h,
     push(to, state) {
-      h.push(patchTo(to, h), state);
+      h.push(patchTo(to, h, basename), state);
     },
     replace(to, state) {
-      h.replace(patchTo(to, h), state);
+      h.replace(patchTo(to, h, basename), state);
     },
     get go() {
       return overrides.go ?? h.go;
@@ -74,7 +72,7 @@ export function setHistory(h: UmiHistory) {
 // Refs:
 // https://github.com/remix-run/history/blob/3e9dab4/packages/history/index.ts#L484
 // https://github.com/remix-run/history/blob/dev/docs/api-reference.md#to
-function patchTo(to: any, h: History) {
+function patchTo(to: any, h: History, basename: string) {
   if (typeof to === 'string') {
     if (isPathless(to)) return to;
     return `${stripLastSlash(basename)}${to}`;

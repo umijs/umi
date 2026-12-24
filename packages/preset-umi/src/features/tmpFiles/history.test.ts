@@ -48,6 +48,20 @@ test.each(['/app', '/app/'])(
   },
 );
 
+test('keeps the basename local to each history instance', () => {
+  const generated = loadHistory('@umijs/history');
+  generated.createHistory({ type: 'memory', basename: '/app/' });
+  const app = generated.history;
+
+  generated.createHistory({ type: 'memory' });
+  generated.history.push('/orders');
+  expect(generated.history.location.pathname).toBe('/orders');
+
+  generated.createHistory({ type: 'memory', basename: '/admin' });
+  app.replace({ pathname: '/profile' });
+  expect(app.location.pathname).toBe('/app/profile');
+});
+
 test('forwards traversal calls to runtime history overrides', () => {
   const generated = loadHistory('@umijs/history');
   const navigator = generated.createHistory({
