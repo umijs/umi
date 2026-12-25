@@ -164,7 +164,7 @@ const HydrateMetadata = (
       {htmlPageOpts?.description && (
         <meta name="description" content={htmlPageOpts.description} />
       )}
-      {htmlPageOpts?.keywords?.length && (
+      {!!htmlPageOpts?.keywords?.length && (
         <meta name="keywords" content={htmlPageOpts.keywords.join(',')} />
       )}
       {htmlPageOpts?.metas?.map((em: any) => (

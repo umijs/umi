@@ -106,3 +106,15 @@ test('serializes every hydration value safely inside the script element', () => 
     ].join('; '),
   );
 });
+
+test('renders the keywords meta only when there are keywords', () => {
+  const getHead = (keywords: string[]) =>
+    renderToStaticMarkup(
+      React.createElement(Html, { htmlPageOpts: { title: 'Post', keywords } }),
+    ).split('</head>')[0];
+
+  expect(getHead(['umi', 'ssr'])).toContain(
+    '<title>Post</title><meta name="keywords" content="umi,ssr"/>',
+  );
+  expect(getHead([])).toMatch(/<title>Post<\/title>$/);
+});
