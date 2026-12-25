@@ -4,7 +4,7 @@ import { Menu, version, Dropdown } from 'antd';
 import { ClickParam } from 'antd/{{{antdFiles}}}/menu';
 import { DropDownProps } from 'antd/{{{antdFiles}}}/dropdown';
 {{/Antd}}
-import { getLocale, getAllLocales, setLocale } from './localeExports';
+import { event, LANG_CHANGE_EVENT, getLocale, getAllLocales, setLocale } from './localeExports';
 
 {{#Antd}}
 export interface HeaderDropdownProps extends DropDownProps {
@@ -396,9 +396,17 @@ export const SelectLang: React.FC<SelectLangProps> = (props) => {
 } = props;
   const [selectedLang, setSelectedLang] = useState(() => getLocale());
 
+  React.useEffect(() => {
+    const handleLangChange = (lang: string) => setSelectedLang(lang || getLocale());
+    event.on(LANG_CHANGE_EVENT, handleLangChange);
+    setSelectedLang(getLocale());
+    return () => {
+      event.off(LANG_CHANGE_EVENT, handleLangChange);
+    };
+  }, []);
+
   const changeLang = ({ key }: ClickParam): void => {
     setLocale(key, reload);
-    setSelectedLang(getLocale())
   };
 
 
