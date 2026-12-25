@@ -1,0 +1,61 @@
+.gitignore
+  s_c6ca7165ec7bcc::t_4ee13418e2c250 2,66
+codemod/jest.config.cjs
+  s_c6ca7165ec7bcc::t_a21de362b5ee32 1,3-4,14
+examples/ant-design-pro/jest.config.cjs
+  s_c6ca7165ec7bcc::t_6e574e69d65cfe 1,3
+examples/test-test/package.json
+  s_c6ca7165ec7bcc::t_46a8fb5ed8a447 19
+jest.config.cjs
+  s_c6ca7165ec7bcc::t_2cbce14ed2abf2 1,3-4,19
+jest.turbo.config.cjs
+  s_c6ca7165ec7bcc::t_c7fbec1c07b72b 1,5-6,17
+packages/bundler-webpack/package.json
+  s_29527ad7f1a841::t_751104a03e5b4b 36
+packages/bundler-webpack/src/config/forkTSCheckerPlugin.test.ts
+  s_c6ca7165ec7bcc::t_8b6c972fccfa28 1-64
+packages/bundler-webpack/src/config/forkTSCheckerPlugin.ts
+  s_c6ca7165ec7bcc::t_8f10e8fef9a861 13-18,20-21,23-43
+packages/plugins/src/locale.test.ts
+  s_c6ca7165ec7bcc::t_0f96639a9ba9d4 6,22
+packages/plugins/src/qiankun/getMicroAppRouteComponent.test.ts
+  s_c6ca7165ec7bcc::t_6b2b1a3573fdf6 6,25,54-55
+packages/plugins/src/unocss.test.ts
+  s_c6ca7165ec7bcc::t_bfd105ce3d2ac1 7,37
+packages/preset-umi/src/features/monorepo/redirect.test.ts
+  s_29527ad7f1a841::t_1b8824c09af61d 110
+packages/preset-umi/src/features/tmpFiles/history.test.ts
+  s_c6ca7165ec7bcc::t_0793132c9ba6b5 8,16
+packages/umi/src/prettier.test.ts
+  s_29527ad7f1a841::t_9b1f27c87cb864 1-13
+scripts/.internal/constants.ts
+  s_c6ca7165ec7bcc::t_8af09b4f571f92 9
+test/lib/transpileTypeScript.ts
+  s_29527ad7f1a841::t_e56abd777fcd16 1-22
+turbo.json
+  s_c6ca7165ec7bcc::t_3f2c8e63e586a4 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "b2297e2c9621c60068065d6c3b06afc03f56056f",
+  "prompts": {},
+  "sessions": {
+    "s_29527ad7f1a841": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f7ed-f015-7590-81f3-d562f309751d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    },
+    "s_c6ca7165ec7bcc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28714-90a3-7fe0-b546-485d7c156eb8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}

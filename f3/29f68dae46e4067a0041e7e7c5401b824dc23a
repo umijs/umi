@@ -1,0 +1,21 @@
+docs/docs/docs/guides/getting-started.en-US.md
+  s_c6ca7165ec7bcc::t_907fa70cd1bd62 151-154
+docs/docs/docs/guides/getting-started.md
+  s_c6ca7165ec7bcc::t_c8b2df4d00273c 150-153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "f329f68dae46e4067a0041e7e7c5401b824dc23a",
+  "prompts": {},
+  "sessions": {
+    "s_c6ca7165ec7bcc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28714-90a3-7fe0-b546-485d7c156eb8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}

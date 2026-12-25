@@ -1,0 +1,112 @@
+docs/docs/docs/api/config.en-US.md
+  s_6bb45657742dc6::t_25a073ce49b43f 212,221,225-226
+docs/docs/docs/api/commands.md
+  s_6bb45657742dc6::t_25a073ce49b43f 66-67
+packages/zod2ts/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+lerna.json
+  s_6bb45657742dc6::t_25a073ce49b43f 2
+packages/max/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/plugin-run/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/preset-umi/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/umi/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+docs/docs/docs/api/config.md
+  s_6bb45657742dc6::t_25a073ce49b43f 211,220,224-225
+packages/server/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/plugins/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/bundler-esbuild/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/testing/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/preset-umi/src/features/tmpFiles/history.test.ts
+  s_6bb45657742dc6::t_25a073ce49b43f 49-138
+packages/core/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/lint/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+docs/docs/docs/guides/client-loader.en-US.md
+  s_6bb45657742dc6::t_25a073ce49b43f 34,38-39,43-59
+packages/bundler-webpack/src/config/forkTSCheckerPlugin.ts
+  s_6bb45657742dc6::t_d0f6c55f8373f2 34-35
+  s_6bb45657742dc6::t_bccd9360d3864e 33
+packages/renderer-react/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/bundler-utils/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/babel-preset-umi/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/preset-vue/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/plugins/src/request.ts
+  s_6bb45657742dc6::t_25a073ce49b43f 52,303,306-308
+docs/docs/docs/guides/client-loader.md
+  s_6bb45657742dc6::t_25a073ce49b43f 33,37-38,42-58
+packages/plugins/templates/locale/localeExports.tpl
+  s_6bb45657742dc6::t_25a073ce49b43f 127-131
+packages/utils/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+docs/scripts/generateLLms.ts
+  s_6bb45657742dc6::t_25a073ce49b43f 20-21
+packages/plugins/src/locale.test.ts
+  s_6bb45657742dc6::t_25a073ce49b43f 8,14,16-20,73-92
+packages/create-umi/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/bundler-utoopack/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3,25
+packages/ast/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/bundler-vite/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/bundler-webpack/src/config/forkTSCheckerPlugin.test.ts
+  s_6bb45657742dc6::t_cb4693c95a1f2e 14,20,22-27,30-65
+  s_6bb45657742dc6::t_5b6911c07a8e3f 13
+packages/mfsu/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/plugins/src/request.test.ts
+  s_6bb45657742dc6::t_aa01c9f259ed28 2,19
+  s_6bb45657742dc6::t_25a073ce49b43f 1,3-18,20-46
+packages/bundler-webpack/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/plugin-docs/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+packages/preset-umi/templates/history.tpl
+  s_6bb45657742dc6::t_25a073ce49b43f 28-29,38-55
+packages/renderer-vue/package.json
+  s_6bb45657742dc6::t_25a073ce49b43f 3
+docs/docs/docs/api/commands.en-US.md
+  s_6bb45657742dc6::t_25a073ce49b43f 68-69
+docs/docs/docs/guides/routes.en-US.md
+  s_6bb45657742dc6::t_25a073ce49b43f 127-137
+pnpm-lock.yaml
+  s_6bb45657742dc6::t_df7789abe3c722 2178-2179,22177-22178,22204-22205,22231-22232,22258-22259,22285-22286,22312-22313,22337-22338,22363-22364,22464-22465,22484,22501-22507
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "0bbf916004d94c99b898ef86742ad5ed6a0ff5d4",
+  "prompts": {},
+  "sessions": {
+    "s_6bb45657742dc6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29d6f-017c-76a0-91d3-09842f9f28f7",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_25a073ce49b43f": 3,
+    "t_5b6911c07a8e3f": 3,
+    "t_aa01c9f259ed28": 3,
+    "t_bccd9360d3864e": 3,
+    "t_cb4693c95a1f2e": 3,
+    "t_d0f6c55f8373f2": 3
+  }
+}

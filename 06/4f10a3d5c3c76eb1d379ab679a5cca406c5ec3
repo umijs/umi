@@ -1,0 +1,22 @@
+packages/bundler-webpack/src/config/forkTSCheckerPlugin.test.ts
+  s_c5b2410357842e::t_ca2c2e14bc9ecd 41,49-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "064f10a3d5c3c76eb1d379ab679a5cca406c5ec3",
+  "prompts": {},
+  "sessions": {
+    "s_c5b2410357842e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25a28-63fb-7ca1-9d72-5330f279f9e1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_ca2c2e14bc9ecd": 52
+  }
+}
