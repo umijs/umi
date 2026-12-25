@@ -55,8 +55,11 @@ export class Config {
     });
   }
 
-  getConfig(opts: { schemas: ISchema }) {
-    const { config, files } = this.getUserConfig();
+  getConfig(opts: {
+    schemas: ISchema;
+    userConfig?: ReturnType<Config['getUserConfig']>;
+  }) {
+    const { config, files } = opts.userConfig || this.getUserConfig();
     Config.validateConfig({ config, schemas: opts.schemas });
     this.files = files;
     return (this.prevConfig = {

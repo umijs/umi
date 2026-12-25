@@ -294,7 +294,9 @@ export class Service {
     });
 
     this.configManager = configManager;
-    this.userConfig = configManager.getUserConfig().config;
+    const initialConfig = configManager.getUserConfig();
+    // Keep plugin initialization separate from the config used for validation and diffing.
+    this.userConfig = lodash.cloneDeep(initialConfig.config);
     // get paths
     // temporary paths for use by function generateFinalConfig.
     // the value of paths may be updated by plugins later
@@ -345,7 +347,7 @@ export class Service {
     }
     // setup api.config from modifyConfig and modifyDefaultConfig
     this.stage = ServiceStage.resolveConfig;
-    const { defaultConfig } = await this.resolveConfig();
+    const { defaultConfig } = await this.resolveConfig(initialConfig);
     if (this.config.outputPath) {
       this.paths.absOutputPath = isAbsolute(this.config.outputPath)
         ? this.config.outputPath
@@ -421,7 +423,7 @@ export class Service {
     return paths;
   }
 
-  async resolveConfig() {
+  async resolveConfig(initialConfig?: ReturnType<Config['getUserConfig']>) {
     // configManager and paths are not available until the init stage
     assert(
       this.stage > ServiceStage.init,
@@ -429,18 +431,19 @@ export class Service {
     );
 
     const resolveMode = this.commands[this.name].configResolveMode;
+    const userConfig =
+      resolveMode === 'strict'
+        ? this.configManager!.getConfig({
+            schemas: this.configSchemas,
+            userConfig: initialConfig,
+          })
+        : initialConfig || this.configManager!.getUserConfig();
     const config = await this.applyPlugins({
       key: 'modifyConfig',
       // why clone deep?
       // user may change the config in modifyConfig
       // e.g. memo.alias = xxx
-      initialValue: lodash.cloneDeep(
-        resolveMode === 'strict'
-          ? this.configManager!.getConfig({
-              schemas: this.configSchemas,
-            }).config
-          : this.configManager!.getUserConfig().config,
-      ),
+      initialValue: lodash.cloneDeep(userConfig.config),
       args: { paths: this.paths },
     });
     const defaultConfig = await this.applyPlugins({
