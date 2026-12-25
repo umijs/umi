@@ -137,9 +137,14 @@ test('SelectLang follows locale changes made outside the dropdown', () => {
     });
     expect(menu.selectedKeys).toEqual(['fr-FR']);
     act(() => {
-      menu.onClick({ key: 'en-US' });
+      locale.setLocale('', false);
     });
+    expect(locale.getLocale()).toBe('en-US');
     expect(menu.selectedKeys).toEqual(['en-US']);
+    act(() => {
+      menu.onClick({ key: 'fr-FR' });
+    });
+    expect(menu.selectedKeys).toEqual(['fr-FR']);
   } finally {
     act(() => root.unmount());
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;

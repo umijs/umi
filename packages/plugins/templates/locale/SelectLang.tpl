@@ -397,10 +397,11 @@ export const SelectLang: React.FC<SelectLangProps> = (props) => {
   const [selectedLang, setSelectedLang] = useState(() => getLocale());
 
   React.useEffect(() => {
-    event.on(LANG_CHANGE_EVENT, setSelectedLang);
+    const handleLangChange = (lang: string) => setSelectedLang(lang || getLocale());
+    event.on(LANG_CHANGE_EVENT, handleLangChange);
     setSelectedLang(getLocale());
     return () => {
-      event.off(LANG_CHANGE_EVENT, setSelectedLang);
+      event.off(LANG_CHANGE_EVENT, handleLangChange);
     };
   }, []);
 
