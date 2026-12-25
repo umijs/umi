@@ -12,6 +12,22 @@ export { bindActionCreators } from 'redux';
 export { create, saga, utils };
 export { connect, Provider, useDispatch, useSelector, useStore };
 
+// Handles the actions of `routerRedux` from `dva/router`, as dva does itself.
+export function createRouterMiddleware(getHistory: () => any) {
+  // renamed in history v5
+  const renamed: Record<string, string> = {
+    goBack: 'back',
+    goForward: 'forward',
+  };
+  return () => (next: any) => (action: any) => {
+    if (action?.type !== '@@router/CALL_HISTORY_METHOD') {
+      return next(action);
+    }
+    const { method, args } = action.payload;
+    getHistory()[renamed[method] || method](...args);
+  };
+}
+
 export default function dva(opts: any) {
   const app = create(opts, {
     initialReducer: {},

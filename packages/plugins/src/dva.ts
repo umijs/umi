@@ -78,7 +78,7 @@ export interface IRuntimeConfig {
       tpl: `
 // It's faked dva
 // aliased to @umijs/plugins/templates/dva
-import { create, Provider } from '${winPath(pkgPath)}';
+import { create, createRouterMiddleware, Provider } from '${winPath(pkgPath)}';
 import createLoading from '${winPath(require.resolve('dva-loading'))}';
 ${
   api.config.dva?.immer
@@ -112,7 +112,7 @@ export function RootContainer(props: any) {
       {
         initialReducer: {},
         setupMiddlewares(middlewares: Function[]) {
-          return [...middlewares];
+          return [createRouterMiddleware(() => history), ...middlewares];
         },
         setupApp(app: IDvaApp) {
           app._history = history;
