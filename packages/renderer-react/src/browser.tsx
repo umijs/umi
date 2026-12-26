@@ -1,4 +1,4 @@
-import { History } from 'history';
+import { createPath, History } from 'history';
 import React, {
   useCallback,
   useEffect,
@@ -12,8 +12,14 @@ import { matchRoutes, Router, useRoutes } from 'react-router-dom';
 import { AppContext, useAppData } from './appContext';
 import { fetchServerLoader } from './dataFetcher';
 import { Html } from './html';
+import { keepPathLocal } from './keepPathLocal';
 import { createClientRoutes } from './routes';
-import { ILoaderData, IRouteComponents, IRoutesById } from './types';
+import {
+  ILoaderData,
+  IRouteComponents,
+  IRoutesById,
+  ISelectedRoutes,
+} from './types';
 let root: ReactDOM.Root | null = null;
 
 // react 18 some scenarios need unmount such as micro app
@@ -248,14 +254,16 @@ const getBrowser = (
         path: string,
         source: 'initial' | 'navigation' | 'preload' = 'preload',
       ) => {
-        // Patched routes has to id
-        const matchedRoutes = (
-          matchRoutes(clientRoutes, path, basename) || []
-        ).filter((route) => Boolean((route.route as any).id));
-        const matchedRouteIds = matchedRoutes.map(
-          // @ts-ignore
-          (route) => route.route.id as string,
-        );
+        const match = (pathname: string) =>
+          (
+            (matchRoutes(clientRoutes, pathname, basename) ||
+              []) as ISelectedRoutes[]
+          ).filter(({ route }) => route.id);
+        const matchedRoutes = match(path);
+        const matchedRouteIds = matchedRoutes.map(({ route }) => route.id);
+        const preloadingAnotherURL =
+          source === 'preload' && path !== createPath(opts.history.location);
+        let activeIds: Set<string> | undefined;
         const initialData = window.__UMI_LOADER_DATA__;
         const fallbackRoutes =
           !initialData && source !== 'preload'
@@ -298,8 +306,7 @@ const getBrowser = (
         };
 
         matchedRoutes.forEach((matchedRoute) => {
-          // @ts-ignore
-          const id = matchedRoute.route.id as string;
+          const id = matchedRoute.route.id;
           const params = matchedRoute.params;
           // preload lazy component
           // window.__umi_route_prefetch__ is available when routePrefetch and manifest config is enabled
@@ -323,16 +330,30 @@ const getBrowser = (
             (clientLoader.hydrate || !hasServerLoader || !initialData);
           if (!shouldLoadServer && !shouldLoadClient) return;
 
+          // Loader data is keyed by route ID. A different URL can share a page
+          // or layout with the current one. Keep its requests and data intact.
+          if (preloadingAnotherURL && !activeIds) {
+            activeIds = new Set(
+              match(opts.history.location.pathname).map(
+                ({ route }) => route.id,
+              ),
+            );
+          }
+          const sharedWithActiveRoute = activeIds?.has(id);
+
           // The client loader can call serverLoader after an await.
           const request = Symbol();
           const url =
             source === 'preload'
-              ? new URL(opts.history.createHref(path), window.location.href)
-                  .href
+              ? new URL(
+                  keepPathLocal(opts.history.createHref(path)),
+                  window.location.href,
+                ).href
               : window.location.href;
           // A preload must not publish part of an in-flight CSR fallback.
           const canPublish =
-            source !== 'preload' || !activeFallbackRoutes.current?.has(id);
+            source !== 'preload' ||
+            (!sharedWithActiveRoute && !activeFallbackRoutes.current?.has(id));
           if (canPublish) latestServerLoads.current.set(id, request);
           const fetchData = (cb: (data: any) => void) =>
             fetchServerLoader({
@@ -368,12 +389,15 @@ const getBrowser = (
           }
           if (clientLoader && shouldLoadClient) {
             const clientRequest = Symbol();
-            latestClientLoads.current.set(id, clientRequest);
+            if (!sharedWithActiveRoute) {
+              latestClientLoads.current.set(id, clientRequest);
+            }
             clientLoader({
               // Preserve the timing of client-loader request preparation.
               serverLoader: () => fetchData(publishRouteData),
               params,
             }).then((data: any) => {
+              if (sharedWithActiveRoute) return;
               // A newer navigation can match the same route ID.
               setClientLoaderData((current) =>
                 latestClientLoads.current.get(id) === clientRequest

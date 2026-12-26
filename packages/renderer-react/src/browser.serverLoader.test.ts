@@ -42,27 +42,39 @@ const independentLoader: ClientLoader = async () => ({
 test.each([
   { path: '/report?quarter=2', expected: '/report?quarter=2' },
   { path: undefined, expected: '/?view=home#tab' },
+  {
+    path: undefined,
+    initial: '//orders?x=1#details',
+    expected: '//orders?x=1#details',
+  },
+  { path: '//orders?x=2', expected: '//orders?x=2' },
 ])(
   'sends the requested URL when preloading $expected',
-  async ({ path, expected }) => {
-    window.history.replaceState(null, '', '/?view=home#tab');
+  async ({ path, expected, initial = '/?view=home#tab' }) => {
+    window.history.replaceState(null, '', window.location.origin + initial);
     const history = createBrowserHistory();
     const requests: string[] = [];
     globals.fetch = async (input) => {
       const request = new URL(String(input), window.location.origin);
       requests.push(request.searchParams.get('url')!);
-      return { json: async () => ({}) } as Response;
+      const count = requests.length;
+      return { json: async () => ({ count }) } as Response;
     };
 
     function Home() {
       const { load } = __useFetcher();
-      return React.createElement('button', { onClick: () => load(path) });
+      const { data } = useServerLoaderData();
+      return React.createElement(
+        'button',
+        { onClick: () => load(path) },
+        data?.count,
+      );
     }
 
     const Browser = renderClient({
       history,
       routes: {
-        home: { id: 'home', path: '/', hasServerLoader: true },
+        home: { id: 'home', path: '*', hasServerLoader: true },
         report: { id: 'report', path: '/report', hasServerLoader: true },
       },
       routeComponents: { home: Home, report: () => null },
@@ -74,14 +86,137 @@ test.each([
     await React.act(async () => root.render(React.createElement(Browser)));
     await React.act(async () => container.querySelector('button')!.click());
     expect(requests).toEqual([
-      window.location.origin + '/?view=home#tab',
+      window.location.origin + initial,
       window.location.origin + expected,
     ]);
     expect(
       window.location.pathname + window.location.search + window.location.hash,
-    ).toBe('/?view=home#tab');
+    ).toBe(initial);
+    expect(container.textContent).toBe(path ? '1' : '2');
   },
 );
+
+test.each(['/orders/2', '/orders/1?view=full', '/settings'])(
+  'preloading %s keeps active route and layout data until navigation',
+  async (target) => {
+    const current = '/orders/1';
+    window.history.replaceState(null, '', current);
+    const history = createBrowserHistory();
+    const requests: string[] = [];
+    globals.fetch = async (input) => {
+      const query = new URL(String(input), window.location.origin).searchParams;
+      const url = new URL(query.get('url')!);
+      const path = url.pathname + url.search;
+      requests.push(path);
+      return {
+        json: async () => ({ [query.get('route')!]: path }),
+      } as Response;
+    };
+
+    function Page() {
+      const { load } = __useFetcher();
+      const { data } = useServerLoaderData();
+      return React.createElement(
+        'button',
+        { onClick: () => load(target) },
+        JSON.stringify(data),
+      );
+    }
+
+    const Browser = renderClient({
+      history,
+      routes: {
+        layout: { id: 'layout', path: '/', hasServerLoader: true },
+        order: {
+          id: 'order',
+          parentId: 'layout',
+          path: 'orders/:id',
+          hasServerLoader: true,
+        },
+        settings: {
+          id: 'settings',
+          parentId: 'layout',
+          path: 'settings',
+          hasServerLoader: true,
+        },
+      },
+      routeComponents: { layout: Outlet, order: Page, settings: Page },
+      pluginManager: { applyPlugins: ({ initialValue }: any) => initialValue },
+      components: true,
+      __INTERNAL_DO_NOT_USE_OR_YOU_WILL_BE_FIRED: {},
+    })!;
+
+    await React.act(async () => root.render(React.createElement(Browser)));
+    await React.act(async () => container.querySelector('button')!.click());
+    expect(requests).toEqual([current, current, target, target]);
+    expect(window.location.pathname).toBe(current);
+    expect(JSON.parse(container.textContent!)).toEqual({
+      layout: current,
+      order: current,
+    });
+
+    await React.act(async () => history.push(target));
+    expect(JSON.parse(container.textContent!)).toEqual({
+      layout: target,
+      [target === '/settings' ? 'settings' : 'order']: target,
+    });
+  },
+);
+
+test('preloading cannot supersede a pending client loader or its server request', async () => {
+  window.history.replaceState(null, '', '/orders/1');
+  window.__UMI_LOADER_DATA__ = { order: { id: '1' } };
+  let resume!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  const requests: string[] = [];
+  globals.fetch = async (input) => {
+    const query = new URL(String(input), window.location.origin).searchParams;
+    const path = new URL(query.get('url')!).pathname;
+    requests.push(path);
+    return { json: async () => ({ id: path.split('/').pop() }) } as Response;
+  };
+  const clientLoader: ClientLoader = async ({ params, serverLoader }) => {
+    if (params.id === '1') await pending;
+    return serverLoader();
+  };
+  clientLoader.hydrate = true;
+
+  function Order() {
+    const { load } = __useFetcher();
+    const { data: server } = useServerLoaderData();
+    const { data: client } = useClientLoaderData();
+    return React.createElement(
+      'button',
+      { onClick: () => load('/orders/2') },
+      `${server?.id}/${client?.id ?? 'pending'}`,
+    );
+  }
+
+  const Browser = renderClient({
+    history: createBrowserHistory(),
+    routes: {
+      order: {
+        id: 'order',
+        path: '/orders/:id',
+        hasServerLoader: true,
+        clientLoader,
+      },
+    },
+    routeComponents: { order: Order },
+    pluginManager: { applyPlugins: ({ initialValue }: any) => initialValue },
+    components: true,
+    __INTERNAL_DO_NOT_USE_OR_YOU_WILL_BE_FIRED: {},
+  })!;
+  await React.act(async () => root.render(React.createElement(Browser)));
+  await React.act(async () => container.querySelector('button')!.click());
+  expect(requests).toEqual(['/orders/2']);
+  expect(container.textContent).toBe('1/pending');
+  await React.act(async () => resume());
+  expect(requests).toEqual(['/orders/2', '/orders/1']);
+  expect(container.textContent).toBe('1/1');
+});
 
 test.each([
   {

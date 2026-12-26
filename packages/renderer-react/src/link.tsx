@@ -7,6 +7,7 @@ import {
   UNSAFE_NavigationContext,
 } from 'react-router-dom';
 import { useAppData } from './appContext';
+import { keepPathLocal } from './keepPathLocal';
 import { useIntersectionObserver } from './useIntersectionObserver';
 
 function useForwardedRef<T>(ref?: React.ForwardedRef<T>) {
@@ -20,11 +21,6 @@ function useForwardedRef<T>(ref?: React.ForwardedRef<T>) {
     }
   });
   return innerRef;
-}
-
-function keepPathLocal(path: string) {
-  // A leading dot segment preserves the path when the browser resolves the URL.
-  return path.startsWith('//') ? `/.${path}` : path;
 }
 
 export const LinkWithPrefetch = React.forwardRef(
