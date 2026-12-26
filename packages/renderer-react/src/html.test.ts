@@ -118,3 +118,17 @@ test('renders the keywords meta only when there are keywords', () => {
   );
   expect(getHead([])).toMatch(/<title>Post<\/title>$/);
 });
+
+test('preserves http-equiv on configured meta tags', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(Html, {
+      htmlPageOpts: {
+        // Configured metas can omit the name required by the metadata loader type.
+        metas: [{ 'http-equiv': 'X-UA-Compatible', content: 'IE=edge' }] as any,
+      },
+    }),
+  );
+  expect(html.split('</head>')[0]).toContain(
+    '<meta http-equiv="X-UA-Compatible" content="IE=edge"/>',
+  );
+});
