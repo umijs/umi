@@ -245,12 +245,12 @@ const getBrowser = (
 
     const handleRouteChange = useCallback(
       (
-        id: string,
+        path: string,
         source: 'initial' | 'navigation' | 'preload' = 'preload',
       ) => {
         // Patched routes has to id
         const matchedRoutes = (
-          matchRoutes(clientRoutes, id, basename) || []
+          matchRoutes(clientRoutes, path, basename) || []
         ).filter((route) => Boolean((route.route as any).id));
         const matchedRouteIds = matchedRoutes.map(
           // @ts-ignore
@@ -325,7 +325,11 @@ const getBrowser = (
 
           // The client loader can call serverLoader after an await.
           const request = Symbol();
-          const url = window.location.href;
+          const url =
+            source === 'preload'
+              ? new URL(opts.history.createHref(path), window.location.href)
+                  .href
+              : window.location.href;
           // A preload must not publish part of an in-flight CSR fallback.
           const canPublish =
             source !== 'preload' || !activeFallbackRoutes.current?.has(id);

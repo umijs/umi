@@ -7,6 +7,7 @@ import { Link, Outlet } from 'react-router-dom';
 import { useClientLoaderData, useServerLoaderData } from './appContext';
 import { renderClient } from './browser';
 import type { ClientLoader } from './types';
+import { __useFetcher } from './useFetcher';
 
 const globals = globalThis as typeof globalThis & {
   IS_REACT_ACT_ENVIRONMENT?: boolean;
@@ -37,6 +38,50 @@ afterEach(async () => {
 const independentLoader: ClientLoader = async () => ({
   title: 'Independent client data',
 });
+
+test.each([
+  { path: '/report?quarter=2', expected: '/report?quarter=2' },
+  { path: undefined, expected: '/?view=home#tab' },
+])(
+  'sends the requested URL when preloading $expected',
+  async ({ path, expected }) => {
+    window.history.replaceState(null, '', '/?view=home#tab');
+    const history = createBrowserHistory();
+    const requests: string[] = [];
+    globals.fetch = async (input) => {
+      const request = new URL(String(input), window.location.origin);
+      requests.push(request.searchParams.get('url')!);
+      return { json: async () => ({}) } as Response;
+    };
+
+    function Home() {
+      const { load } = __useFetcher();
+      return React.createElement('button', { onClick: () => load(path) });
+    }
+
+    const Browser = renderClient({
+      history,
+      routes: {
+        home: { id: 'home', path: '/', hasServerLoader: true },
+        report: { id: 'report', path: '/report', hasServerLoader: true },
+      },
+      routeComponents: { home: Home, report: () => null },
+      pluginManager: { applyPlugins: ({ initialValue }: any) => initialValue },
+      components: true,
+      __INTERNAL_DO_NOT_USE_OR_YOU_WILL_BE_FIRED: {},
+    })!;
+
+    await React.act(async () => root.render(React.createElement(Browser)));
+    await React.act(async () => container.querySelector('button')!.click());
+    expect(requests).toEqual([
+      window.location.origin + '/?view=home#tab',
+      window.location.origin + expected,
+    ]);
+    expect(
+      window.location.pathname + window.location.search + window.location.hash,
+    ).toBe('/?view=home#tab');
+  },
+);
 
 test.each([
   {
