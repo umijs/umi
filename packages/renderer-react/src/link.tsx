@@ -38,7 +38,7 @@ export const LinkWithPrefetch = React.forwardRef(
     >,
     forwardedRef,
   ) => {
-    const { prefetch: prefetchProp, ...linkProps } = props;
+    const { prefetch: prefetchProp, prefetchTimeout, ...linkProps } = props;
     const { defaultPrefetch, defaultPrefetchTimeout } = (typeof window !==
       'undefined' && // @ts-ignore
       window.__umi_route_prefetch__) || {
@@ -64,26 +64,23 @@ export const LinkWithPrefetch = React.forwardRef(
     const hasRenderFetched = React.useRef(false);
     const ref = useForwardedRef(forwardedRef);
     // prefetch intent
-    const handleMouseEnter = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (prefetch !== 'intent' || !to) return;
-      const eventTarget = (e.target || {}) as HTMLElement & {
-        preloadTimeout?: NodeJS.Timeout | null;
-      };
-      if (eventTarget.preloadTimeout) return;
-      eventTarget.preloadTimeout = setTimeout(() => {
-        eventTarget.preloadTimeout = null;
-        appData.preloadRoute?.(to);
-      }, props.prefetchTimeout || defaultPrefetchTimeout);
-    };
-    const handleMouseLeave = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (prefetch !== 'intent') return;
-      const eventTarget = (e.target || {}) as HTMLElement & {
-        preloadTimeout?: NodeJS.Timeout | null;
-      };
-      if (eventTarget.preloadTimeout) {
-        clearTimeout(eventTarget.preloadTimeout);
-        eventTarget.preloadTimeout = null;
+    const intentTimer = React.useRef<ReturnType<typeof setTimeout> | null>(
+      null,
+    );
+    const cancelIntent = React.useCallback(() => {
+      if (intentTimer.current !== null) {
+        clearTimeout(intentTimer.current);
+        intentTimer.current = null;
       }
+    }, []);
+    useLayoutEffect(() => cancelIntent, [cancelIntent, prefetch, to]);
+
+    const handleMouseEnter = () => {
+      if (prefetch !== 'intent' || !to || intentTimer.current !== null) return;
+      intentTimer.current = setTimeout(() => {
+        intentTimer.current = null;
+        appData.preloadRoute?.(to);
+      }, prefetchTimeout || defaultPrefetchTimeout);
     };
 
     // prefetch render
@@ -113,7 +110,7 @@ export const LinkWithPrefetch = React.forwardRef(
     const link = (
       <Link
         onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        onMouseLeave={cancelIntent}
         ref={ref as React.RefObject<HTMLAnchorElement>}
         {...linkProps}
       >
