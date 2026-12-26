@@ -167,11 +167,12 @@ const HydrateMetadata = (
       {!!htmlPageOpts?.keywords?.length && (
         <meta name="keywords" content={htmlPageOpts.keywords.join(',')} />
       )}
-      {htmlPageOpts?.metas?.map((em: any) => (
+      {htmlPageOpts?.metas?.map((em: any, key: number) => (
         <meta
-          key={em.name}
+          key={key}
           name={em.name}
           property={em.property}
+          httpEquiv={em['http-equiv']}
           content={em.content}
         />
       ))}
