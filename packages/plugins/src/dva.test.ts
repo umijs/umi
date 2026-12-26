@@ -1,3 +1,5 @@
+import { createMemoryHistory } from '../../renderer-react/src';
+import { createRouterMiddleware } from '../libs/dva';
 import { getModelUtil } from './dva';
 
 function isModelValid(opts: { content: string; file: string }) {
@@ -64,4 +66,77 @@ export default foo(model, { namespace: 'foo' });`,
       file: 'a.ts',
     }),
   ).toEqual(true);
+});
+
+function setupRouter() {
+  const calls: any[] = [];
+  const record =
+    (method: string) =>
+    (...args: any[]) =>
+      calls.push([method, ...args]);
+  const history = {
+    push: record('push'),
+    replace: record('replace'),
+    go: record('go'),
+    back: record('back'),
+    forward: record('forward'),
+  };
+  const next = jest.fn((action) => action);
+  const dispatch = createRouterMiddleware(() => history)()(next);
+  const navigate = (method: string, ...args: any[]) =>
+    dispatch({
+      type: '@@router/CALL_HISTORY_METHOD',
+      payload: { method, args },
+    });
+  return { calls, dispatch, navigate, next };
+}
+
+test('routerMiddleware router actions call history', () => {
+  const { calls, navigate, next } = setupRouter();
+  navigate('push', '/a', { from: 'b' });
+  navigate('replace', { pathname: '/c' });
+  navigate('go', -1);
+  navigate('goBack');
+  navigate('goForward');
+  expect(calls).toEqual([
+    ['push', '/a', { from: 'b' }],
+    ['replace', { pathname: '/c' }, undefined],
+    ['go', -1],
+    ['back'],
+    ['forward'],
+  ]);
+  expect(next).not.toHaveBeenCalled();
+});
+
+test.each(['push', 'replace'])(
+  'routerMiddleware %s keeps the state of both forms',
+  (method) => {
+    const history = createMemoryHistory();
+    const dispatch = createRouterMiddleware(() => history)()(jest.fn());
+    const navigate = (...args: any[]) => {
+      dispatch({
+        type: '@@router/CALL_HISTORY_METHOD',
+        payload: { method, args },
+      });
+      const { pathname, search, state } = history.location;
+      return { path: pathname + search, state };
+    };
+    const state = { id: 42 };
+
+    expect(navigate({ pathname: '/a', search: '?b=1', state })).toEqual({
+      path: '/a?b=1',
+      state,
+    });
+    expect(navigate({ pathname: '/c' })).toEqual({ path: '/c', state: null });
+    expect(navigate('/d', state)).toEqual({ path: '/d', state });
+    expect(navigate('/e')).toEqual({ path: '/e', state: null });
+  },
+);
+
+test('routerMiddleware other actions are passed on', () => {
+  const { calls, dispatch, next } = setupRouter();
+  const action = { type: 'count/add' };
+  expect(dispatch(action)).toBe(action);
+  expect(next).toHaveBeenCalledWith(action);
+  expect(calls).toEqual([]);
 });
