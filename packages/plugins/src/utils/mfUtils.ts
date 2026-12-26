@@ -27,12 +27,12 @@ export function toRemotesCodeString(remotes: Remote[]): string {
   const res: string[] = [];
 
   for (const r of remotes) {
-    const aliasName = r.aliasName || r.name;
+    const aliasName = JSON.stringify(r.aliasName || r.name);
     const remoteName = r.name;
 
     if (isSimpleRemote(r)) {
       res.push(`${aliasName}: {
-  aliasName: "${aliasName}",
+  aliasName: ${aliasName},
   remoteName: "${remoteName}",
   entry: ${
     r.runtimeEntryPath ? `window["mf_${r.name}EntryPath"]` : `"${r.entry}"`
@@ -42,7 +42,7 @@ export function toRemotesCodeString(remotes: Remote[]): string {
 
     if (isRemoteEntries(r)) {
       res.push(`${aliasName}: {
-  aliasName: "${aliasName}",
+  aliasName: ${aliasName},
   remoteName: "${remoteName}",
   entry: ${
     r.runtimeEntryPath
