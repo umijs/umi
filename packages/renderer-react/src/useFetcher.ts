@@ -6,7 +6,9 @@ export function __useFetcher() {
   const location = useLocation();
   return {
     load(path?: string) {
-      preloadRoute!(path || location.pathname);
+      preloadRoute!(
+        path || location.pathname + location.search + location.hash,
+      );
     },
   };
 }
