@@ -24,7 +24,12 @@ export function createRouterMiddleware(getHistory: () => any) {
       return next(action);
     }
     const { method, args } = action.payload;
-    getHistory()[renamed[method] || method](...args);
+    const [to, state = to?.state] = args;
+    // history v5 reads state from the second argument only
+    const isNavigation = method === 'push' || method === 'replace';
+    getHistory()[renamed[method] || method](
+      ...(isNavigation ? [to, state] : args),
+    );
   };
 }
 
