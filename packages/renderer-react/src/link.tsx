@@ -1,4 +1,4 @@
-import type { History } from 'history';
+import { createPath, type History } from 'history';
 import React, { PropsWithChildren, useLayoutEffect } from 'react';
 import {
   Link,
@@ -56,8 +56,13 @@ export const LinkWithPrefetch = React.forwardRef(
     const appData = useAppData();
     const location = React.useContext(UNSAFE_LocationContext)?.location;
     const navigation = React.useContext(UNSAFE_NavigationContext);
-    const to = typeof props.to === 'string' ? props.to : props.to?.pathname;
-    const hasRenderFetched = React.useRef(false);
+    const to =
+      typeof props.to === 'string'
+        ? props.to
+        : props.to?.pathname
+        ? createPath(props.to)
+        : undefined;
+    const lastRenderTarget = React.useRef<string | null>(null);
     const ref = useForwardedRef(forwardedRef);
     // prefetch intent
     const intentTimer = React.useRef<ReturnType<typeof setTimeout> | null>(
@@ -81,9 +86,9 @@ export const LinkWithPrefetch = React.forwardRef(
 
     // prefetch render
     useLayoutEffect(() => {
-      if (prefetch === 'render' && to && !hasRenderFetched.current) {
+      if (prefetch === 'render' && to && lastRenderTarget.current !== to) {
         appData.preloadRoute?.(to);
-        hasRenderFetched.current = true;
+        lastRenderTarget.current = to;
       }
     }, [prefetch, to]);
 

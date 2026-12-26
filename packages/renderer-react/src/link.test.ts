@@ -160,3 +160,53 @@ test.each(['leave', 'unmount', 'change target', 'disable', 'stay'])(
     }
   },
 );
+
+test('prefetches the current render destination once, including search and hash', () => {
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  const preloadRoute = jest.fn();
+  const app = {
+    routes: {},
+    routeComponents: {},
+    clientRoutes: [],
+    pluginManager: {},
+    clientLoaderData: {},
+    serverLoaderData: {},
+    preloadRoute,
+  };
+
+  function render(
+    to: string | { pathname: string; search: string; hash: string },
+  ) {
+    flushSync(() => {
+      root.render(
+        React.createElement(
+          AppContext.Provider,
+          { value: app },
+          React.createElement(
+            MemoryRouter,
+            null,
+            React.createElement(
+              LinkWithPrefetch,
+              { to, prefetch: 'render' },
+              'Report',
+            ),
+          ),
+        ),
+      );
+    });
+    return container.querySelector('a')!.getAttribute('href');
+  }
+
+  try {
+    const to = { pathname: '/report', search: '?page=1', hash: '#details' };
+    const first = render(to);
+    render({ ...to });
+    const second = render({ ...to, search: '?page=2' });
+    render('/report?page=2#details');
+    const third = render('/orders');
+    expect(preloadRoute.mock.calls).toEqual([[first], [second], [third]]);
+  } finally {
+    root.unmount();
+  }
+});
