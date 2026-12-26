@@ -1,5 +1,6 @@
+import 'regenerator-runtime/runtime';
 import { createMemoryHistory } from '../../renderer-react/src';
-import { createRouterMiddleware } from '../libs/dva';
+import { create, createRouterMiddleware } from '../libs/dva';
 import { getModelUtil } from './dva';
 
 function isModelValid(opts: { content: string; file: string }) {
@@ -139,4 +140,48 @@ test('routerMiddleware other actions are passed on', () => {
   expect(dispatch(action)).toBe(action);
   expect(next).toHaveBeenCalledWith(action);
   expect(calls).toEqual([]);
+});
+
+test('a delayed effect navigates its own history after a second app starts', async () => {
+  let history = createMemoryHistory({ initialEntries: ['/first'] });
+  const first = history;
+  let resume!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+
+  function startApp() {
+    const app = create(
+      {},
+      {
+        setupMiddlewares(middlewares: Function[]) {
+          return [createRouterMiddleware(() => history), ...middlewares];
+        },
+      },
+    );
+    app.model({
+      namespace: 'orders',
+      state: {},
+      effects: {
+        *open(_: unknown, { put }: any) {
+          yield pending;
+          yield put({
+            type: '@@router/CALL_HISTORY_METHOD',
+            payload: { method: 'push', args: ['/orders'] },
+          });
+        },
+      },
+    });
+    app.start();
+    return app;
+  }
+
+  const app = startApp();
+  const effect = app._store.dispatch({ type: 'orders/open' });
+  history = createMemoryHistory({ initialEntries: ['/second'] });
+  startApp();
+  resume();
+  await effect;
+  expect(first.location.pathname).toBe('/orders');
+  expect(history.location.pathname).toBe('/second');
 });

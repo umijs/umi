@@ -9,11 +9,21 @@ import {
   useStore,
 } from 'react-redux';
 export { bindActionCreators } from 'redux';
-export { create, saga, utils };
-export { connect, Provider, useDispatch, useSelector, useStore };
+export {
+  connect,
+  create,
+  Provider,
+  saga,
+  useDispatch,
+  useSelector,
+  useStore,
+  utils,
+};
 
 // Handles the actions of `routerRedux` from `dva/router`, as dva does itself.
 export function createRouterMiddleware(getHistory: () => any) {
+  // A later SSR request can replace Umi's exported history while an effect waits.
+  const history = getHistory();
   // renamed in history v5
   const renamed: Record<string, string> = {
     goBack: 'back',
@@ -27,9 +37,7 @@ export function createRouterMiddleware(getHistory: () => any) {
     const [to, state = to?.state] = args;
     // history v5 reads state from the second argument only
     const isNavigation = method === 'push' || method === 'replace';
-    getHistory()[renamed[method] || method](
-      ...(isNavigation ? [to, state] : args),
-    );
+    history[renamed[method] || method](...(isNavigation ? [to, state] : args));
   };
 }
 
