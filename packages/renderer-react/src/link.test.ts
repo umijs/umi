@@ -93,3 +93,70 @@ test.each([
     }
   },
 );
+
+test.each(['leave', 'unmount', 'change target', 'disable', 'stay'])(
+  'handles pending intent prefetch on %s',
+  (action) => {
+    jest.useFakeTimers();
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    const preloadRoute = jest.fn();
+    const app = {
+      routes: {},
+      routeComponents: {},
+      clientRoutes: [],
+      pluginManager: {},
+      clientLoaderData: {},
+      serverLoaderData: {},
+      preloadRoute,
+    };
+    function render(to: string, enabled = true) {
+      flushSync(() => {
+        root.render(
+          React.createElement(
+            AppContext.Provider,
+            { value: app },
+            React.createElement(
+              MemoryRouter,
+              null,
+              React.createElement(
+                LinkWithPrefetch,
+                { to, prefetch: enabled, prefetchTimeout: 50 },
+                React.createElement('span', null, 'Orders'),
+              ),
+            ),
+          ),
+        );
+      });
+    }
+
+    try {
+      render('/orders');
+      const link = container.querySelector('a')!;
+      const child = link.querySelector('span')!;
+      child.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      jest.advanceTimersByTime(25);
+      expect(preloadRoute).not.toHaveBeenCalled();
+
+      if (action === 'leave') {
+        link.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+      } else if (action === 'unmount') {
+        flushSync(() => root.render(null));
+      } else if (action === 'change target') {
+        render('/cart');
+      } else if (action === 'disable') {
+        render('/orders', false);
+      }
+      jest.advanceTimersByTime(50);
+      if (action === 'stay') {
+        expect(preloadRoute).toHaveBeenCalledTimes(1);
+        expect(preloadRoute).toHaveBeenCalledWith('/orders');
+      } else {
+        expect(preloadRoute).not.toHaveBeenCalled();
+      }
+    } finally {
+      root.unmount();
+      jest.useRealTimers();
+    }
+  },
+);
