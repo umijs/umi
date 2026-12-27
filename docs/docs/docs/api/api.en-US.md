@@ -208,7 +208,20 @@ function IndexPage({ user }) {
 
 `<Link to>` supports relative path navigation; `<Link reloadDocument>` does not do routing navigation and is equivalent to the jump behavior of `<a href>`.
 
-If `prefetch` is enabled, then when the user hovers over the component, Umi will automatically start preloading the component js files and data for the routing jump. (Note: Use this feature when `routePrefetch` is enabled)
+After enabling [`routePrefetch`](./config#routeprefetch), use the `prefetch` prop on `<Link>` to choose when to preload the destination route’s component and data. If you omit the prop, Umi uses `routePrefetch.defaultPrefetch`, which defaults to `'none'`.
+
+| `prefetch` | When preloading starts |
+| --- | --- |
+| `'intent'` or `true` | After the pointer hovers over the link for the configured delay. Moving the pointer away sooner cancels the pending preload. |
+| `'render'` | When the link renders. |
+| `'viewport'` | When the link enters the viewport or comes within 100px of it. Requires `IntersectionObserver` support. |
+| `'none'` or `false` | Disables preloading for this link. |
+
+`prefetchTimeout` sets the hover delay in milliseconds for `'intent'` mode only. It defaults to `routePrefetch.defaultPrefetchTimeout` (50 ms). For example, this link starts preloading after 100 ms of hovering.
+
+```tsx
+<Link to="/orders" prefetch="intent" prefetchTimeout={100}>Orders</Link>
+```
 
 ### matchPath
 
