@@ -207,7 +207,20 @@ function IndexPage({ user }) {
 
 `<Link to>` 支持相对路径跳转；`<Link reloadDocument>` 不做路由跳转，等同于 `<a href>` 的跳转行为。
 
-若开启了 `prefetch` 则当用户将鼠标放到该组件上方时，Umi 就会自动开始进行跳转路由的组件 js 文件和数据预加载。（注：使用此功能请开启 `routePrefetch` 配置）
+在 [`routePrefetch`](./config#routeprefetch) 中配置路由预加载后，可以通过 `<Link>` 的 `prefetch` 属性指定何时预加载目标路由的组件和数据。省略该属性时使用 `routePrefetch.defaultPrefetch`，默认为 `'none'`。
+
+| `prefetch` | 触发时机 |
+| --- | --- |
+| `'intent'` 或 `true` | 鼠标悬停达到指定时长。提前移开鼠标会取消本次预加载。 |
+| `'render'` | 链接渲染时。 |
+| `'viewport'` | 链接进入视口或距离视口边缘 100px 以内时，需要浏览器支持 `IntersectionObserver`。 |
+| `'none'` 或 `false` | 禁用该链接的预加载。 |
+
+`prefetchTimeout` 仅用于 `'intent'` 模式，单位为毫秒，默认使用 `routePrefetch.defaultPrefetchTimeout`（50 毫秒）。以下链接在鼠标悬停 100 毫秒后开始预加载。
+
+```tsx
+<Link to="/orders" prefetch="intent" prefetchTimeout={100}>订单</Link>
+```
 
 ### matchPath
 
