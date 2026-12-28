@@ -110,10 +110,16 @@ export const LinkWithPrefetch = React.forwardRef(
 
     const link = (
       <Link
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={cancelIntent}
-        ref={ref as React.RefObject<HTMLAnchorElement>}
         {...linkProps}
+        ref={ref as React.RefObject<HTMLAnchorElement>}
+        onMouseEnter={(event) => {
+          handleMouseEnter();
+          linkProps.onMouseEnter?.(event);
+        }}
+        onMouseLeave={(event) => {
+          cancelIntent();
+          linkProps.onMouseLeave?.(event);
+        }}
       >
         {props.children}
       </Link>

@@ -94,9 +94,17 @@ test.each([
   },
 );
 
-test.each(['leave', 'unmount', 'change target', 'disable', 'stay'])(
-  'handles pending intent prefetch on %s',
-  (action) => {
+test.each([
+  { action: 'leave' },
+  { action: 'unmount' },
+  { action: 'change target' },
+  { action: 'disable' },
+  { action: 'stay' },
+  { action: 'stay', handler: 'onMouseEnter' },
+  { action: 'leave', handler: 'onMouseLeave' },
+])(
+  'handles pending intent prefetch on %j',
+  ({ action, handler }) => {
     jest.useFakeTimers();
     const container = document.createElement('div');
     const root = createRoot(container);
@@ -110,6 +118,8 @@ test.each(['leave', 'unmount', 'change target', 'disable', 'stay'])(
       serverLoaderData: {},
       preloadRoute,
     };
+    const onHover = jest.fn();
+    const hoverProps = handler ? { [handler]: onHover } : {};
     function render(to: string, enabled = true) {
       flushSync(() => {
         root.render(
@@ -121,7 +131,7 @@ test.each(['leave', 'unmount', 'change target', 'disable', 'stay'])(
               null,
               React.createElement(
                 LinkWithPrefetch,
-                { to, prefetch: enabled, prefetchTimeout: 50 },
+                { to, prefetch: enabled, prefetchTimeout: 50, ...hoverProps },
                 React.createElement('span', null, 'Orders'),
               ),
             ),
@@ -148,6 +158,9 @@ test.each(['leave', 'unmount', 'change target', 'disable', 'stay'])(
         render('/orders', false);
       }
       jest.advanceTimersByTime(50);
+      if (handler) {
+        expect(onHover).toHaveBeenCalledTimes(1);
+      }
       if (action === 'stay') {
         expect(preloadRoute).toHaveBeenCalledTimes(1);
         expect(preloadRoute).toHaveBeenCalledWith('/orders');
