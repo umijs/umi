@@ -1,4 +1,8 @@
-import { toRemotesCodeString } from './mfUtils';
+import {
+  isRuntimeEntryVariable,
+  serializeEntriesObject,
+  toRemotesCodeString,
+} from './mfUtils';
 
 test('toRemote with aliasName', () => {
   expect(
@@ -156,4 +160,78 @@ test('toRemote with multi remotes and runtimeEntryPath', () => {
       entry: "http://entry2.js"
     }"
   `);
+});
+
+test('isRuntimeEntryVariable distinguishes runtime globals from URLs and file paths', () => {
+  expect(isRuntimeEntryVariable('window.mfRemoteUrl')).toBe(true);
+  expect(isRuntimeEntryVariable('window["mfRemoteUrl"]')).toBe(true);
+  expect(isRuntimeEntryVariable('window.config?.mfRemoteUrl')).toBe(true);
+  expect(isRuntimeEntryVariable('globalThis.mfRemoteUrl')).toBe(true);
+  expect(isRuntimeEntryVariable('self.mfRemoteUrl')).toBe(true);
+
+  expect(isRuntimeEntryVariable('https://production.com/remote.js')).toBe(
+    false,
+  );
+  expect(isRuntimeEntryVariable('//cdn.example.com/remote.js')).toBe(false);
+  expect(isRuntimeEntryVariable('/remote.js')).toBe(false);
+  expect(isRuntimeEntryVariable('./remote.js')).toBe(false);
+  expect(isRuntimeEntryVariable('remote.js')).toBe(false);
+  expect(isRuntimeEntryVariable('window.js')).toBe(false);
+});
+
+test('toRemote with runtime variable in entry', () => {
+  expect(
+    toRemotesCodeString([
+      {
+        entry: 'window.mfRemoteUrl',
+        aliasName: 'myRemote',
+        name: 'remoteCounter',
+      },
+    ]),
+  ).toMatchInlineSnapshot(`
+    "myRemote: {
+      aliasName: "myRemote",
+      remoteName: "remoteCounter",
+      entry: window.mfRemoteUrl
+    }"
+  `);
+});
+
+test('toRemote with runtime variable in entries', () => {
+  expect(
+    toRemotesCodeString([
+      {
+        entries: {
+          DEV: 'window.mfRemoteUrl',
+          PROD: 'https://production.com/remote.js',
+        },
+        keyResolver: `(() => 'DEV')()`,
+        name: 'remoteCounter',
+      },
+    ]),
+  ).toMatchInlineSnapshot(`
+    "remoteCounter: {
+      aliasName: "remoteCounter",
+      remoteName: "remoteCounter",
+      entry: ({get "DEV"(){return window.mfRemoteUrl},"PROD":"https://production.com/remote.js"})[(() => 'DEV')()]
+    }"
+  `);
+});
+
+test('serializeEntriesObject evaluates runtime variables lazily at access time', () => {
+  const code = serializeEntriesObject({
+    DEV: 'window.devConfig.mfRemoteUrl',
+    PROD: 'https://production.com/remote.js',
+  });
+  const evaluate = new Function('window', `return ${code};`);
+
+  // Accessing PROD should not throw even if window.devConfig is undefined
+  const prodEntries = evaluate({});
+  expect(prodEntries.PROD).toBe('https://production.com/remote.js');
+
+  // Accessing DEV resolves the current runtime value from window
+  const devEntries = evaluate({
+    devConfig: { mfRemoteUrl: 'http://localhost:8001/remote.js' },
+  });
+  expect(devEntries.DEV).toBe('http://localhost:8001/remote.js');
 });

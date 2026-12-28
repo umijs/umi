@@ -4,7 +4,11 @@ import { join } from 'path';
 import type { IApi } from 'umi';
 import { lodash, winPath } from 'umi/plugin-utils';
 import { TEMPLATES_DIR } from './constants';
-import { toRemotesCodeString } from './utils/mfUtils';
+import {
+  isRuntimeEntryVariable,
+  serializeEntriesObject,
+  toRemotesCodeString,
+} from './utils/mfUtils';
 
 const { isEmpty } = lodash;
 
@@ -205,14 +209,18 @@ export default function mf(api: IApi) {
 
   function formatRemote(remote: any): string {
     if (remote.entry) {
-      if (!remote.runtimeEntryPath) {
+      if (!remote.runtimeEntryPath && !isRuntimeEntryVariable(remote.entry)) {
         return `${remote.name}@${remote.entry}`;
       }
+
+      const entryExpr = remote.runtimeEntryPath
+        ? `window["mf_${remote.name}EntryPath"]`
+        : remote.entry.trim();
 
       return `promise new Promise(resolve => {
 
   const script = document.createElement('script');
-  script.src = window["mf_${remote.name}EntryPath"];
+  script.src = ${entryExpr};
   script.onload = () => {
     // the injected script has loaded and is available on window
     // we can now resolve this Promise
@@ -236,7 +244,7 @@ export default function mf(api: IApi) {
 
     if (remote.entries && remote.keyResolver) {
       const dynamicUrl = `promise new Promise(resolve => {
-  const entries = ${JSON.stringify(remote.entries)};
+  const entries = ${serializeEntriesObject(remote.entries)};
   const key = ${remote.keyResolver};
 
   const remoteUrlWithVersion = ${
