@@ -22,7 +22,7 @@ export default (api: IApi) => {
           api.config.routePrefetch.defaultPrefetch || 'none',
         )},
         defaultPrefetchTimeout: ${JSON.stringify(
-          api.config.routePrefetch.defaultPrefetchTimeout || 50,
+          api.config.routePrefetch.defaultPrefetchTimeout ?? 50,
         )},
       };
     `;

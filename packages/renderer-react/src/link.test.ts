@@ -100,11 +100,12 @@ test.each([
   { action: 'change target' },
   { action: 'disable' },
   { action: 'stay' },
+  { action: 'stay', prefetchTimeout: 0 },
   { action: 'stay', handler: 'onMouseEnter' },
   { action: 'leave', handler: 'onMouseLeave' },
 ])(
   'handles pending intent prefetch on %j',
-  ({ action, handler }) => {
+  ({ action, handler, prefetchTimeout = 50 }) => {
     jest.useFakeTimers();
     const container = document.createElement('div');
     const root = createRoot(container);
@@ -131,7 +132,7 @@ test.each([
               null,
               React.createElement(
                 LinkWithPrefetch,
-                { to, prefetch: enabled, prefetchTimeout: 50, ...hoverProps },
+                { to, prefetch: enabled, prefetchTimeout, ...hoverProps },
                 React.createElement('span', null, 'Orders'),
               ),
             ),
@@ -145,7 +146,7 @@ test.each([
       const link = container.querySelector('a')!;
       const child = link.querySelector('span')!;
       child.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-      jest.advanceTimersByTime(25);
+      if (prefetchTimeout) jest.advanceTimersByTime(prefetchTimeout / 2);
       expect(preloadRoute).not.toHaveBeenCalled();
 
       if (action === 'leave') {
@@ -157,7 +158,7 @@ test.each([
       } else if (action === 'disable') {
         render('/orders', false);
       }
-      jest.advanceTimersByTime(50);
+      jest.advanceTimersByTime(prefetchTimeout / 2);
       if (handler) {
         expect(onHover).toHaveBeenCalledTimes(1);
       }

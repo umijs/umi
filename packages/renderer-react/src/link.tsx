@@ -81,7 +81,7 @@ export const LinkWithPrefetch = React.forwardRef(
       intentTimer.current = setTimeout(() => {
         intentTimer.current = null;
         appData.preloadRoute?.(to);
-      }, prefetchTimeout || defaultPrefetchTimeout);
+      }, prefetchTimeout ?? defaultPrefetchTimeout);
     };
 
     // prefetch render
