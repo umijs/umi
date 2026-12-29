@@ -282,3 +282,53 @@ test('only notifies callback refs when attached or detached', () => {
   }
   expect(second).toHaveBeenLastCalledWith(null);
 });
+
+test('starts observing a mounted viewport link after a polyfill loads', () => {
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  const original = Object.getOwnPropertyDescriptor(
+    window,
+    'IntersectionObserver',
+  );
+  const observe = jest.fn();
+  const disconnect = jest.fn();
+  const render = () => {
+    flushSync(() => {
+      root.render(
+        React.createElement(
+          MemoryRouter,
+          null,
+          React.createElement(LinkWithPrefetch, {
+            to: '/orders',
+            prefetch: 'viewport',
+          }),
+        ),
+      );
+    });
+  };
+
+  try {
+    Reflect.deleteProperty(window, 'IntersectionObserver');
+    render();
+    const anchor = container.querySelector('a');
+    expect(anchor).not.toBeNull();
+
+    Object.defineProperty(window, 'IntersectionObserver', {
+      configurable: true,
+      value: jest.fn(() => ({ observe, disconnect })),
+    });
+    render();
+    expect(observe).toHaveBeenCalledWith(anchor);
+
+    Reflect.deleteProperty(window, 'IntersectionObserver');
+    render();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+  } finally {
+    root.unmount();
+    if (original) {
+      Object.defineProperty(window, 'IntersectionObserver', original);
+    } else {
+      Reflect.deleteProperty(window, 'IntersectionObserver');
+    }
+  }
+});
