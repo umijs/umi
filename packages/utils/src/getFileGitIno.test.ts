@@ -51,6 +51,37 @@ describe('getFileGitIno', () => {
     );
   });
 
+  test('keeps bracketed route history separate from matching siblings', async () => {
+    cwd = createGitRepo();
+    const commit = (name: string, author: string) => {
+      writeFileSync(join(cwd, name), author);
+      execFileSync('git', ['add', '--', name], { cwd });
+      execFileSync(
+        'git',
+        [
+          '-c',
+          'user.name=' + author,
+          '-c',
+          'user.email=route@example.com',
+          'commit',
+          '-m',
+          author,
+        ],
+        { cwd, stdio: 'ignore' },
+      );
+    };
+    commit('[i]ndex.ts', 'Route');
+    commit('index.ts', 'Later');
+
+    const file = '[i]ndex.ts';
+    const { creator } = await getFileCreateInfo(file, cwd);
+    const { modifier } = await getFileLastModifyInfo(file, cwd);
+    expect({ creator, modifier }).toEqual({
+      creator: 'Route',
+      modifier: 'Route',
+    });
+  });
+
   const testOrSkip = process.platform === 'win32' ? test.skip : test;
 
   testOrSkip(

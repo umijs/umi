@@ -64,6 +64,7 @@ export const getFileCreateInfo = async (
       'git',
       // time|name|email|since
       [
+        '--literal-pathspecs',
         'log',
         '--reverse',
         '-1000000',
@@ -106,7 +107,14 @@ export const getFileLastModifyInfo = async (
   try {
     const info = await promisifySpawn(
       'git',
-      ['log', '-1', '--pretty=%ad|%an|%ae|%ar', '--', filePath],
+      [
+        '--literal-pathspecs',
+        'log',
+        '-1',
+        '--pretty=%ad|%an|%ae|%ar',
+        '--',
+        filePath,
+      ],
       {
         cwd: gitDirPath,
         onlyOnce: true,
