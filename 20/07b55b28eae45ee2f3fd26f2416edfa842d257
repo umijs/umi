@@ -1,0 +1,40 @@
+packages/preset-umi/src/features/reactCompiler/reactCompiler.test.ts
+  s_2faa885762d454::t_030970b0313806 124
+packages/preset-umi/src/features/devTool/staticFile.test.ts
+  s_2faa885762d454::t_030970b0313806 35
+vitest.config.ts
+  s_2faa885762d454::t_030970b0313806 10-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "2007b55b28eae45ee2f3fd26f2416edfa842d257",
+  "prompts": {},
+  "sessions": {
+    "s_2faa885762d454": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c115-5b78-72a1-a792-20ae1d063598",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <zoomdong@U-0K627Y2C-2335.local>"
+    }
+  },
+  "trace_turns": {
+    "t_030970b0313806": 8,
+    "t_25e0a1e2b17ab1": 7,
+    "t_4575ab0602a744": 6,
+    "t_56a62514e20b54": 7,
+    "t_81bc749fe617dd": 7,
+    "t_9b290ea01d7e38": 6,
+    "t_b06f943aeec01a": 1,
+    "t_b9dd495fa0dd49": 7,
+    "t_cd74170e85f341": 7,
+    "t_d33e25692baeb6": 8,
+    "t_d953e22630ccc7": 7,
+    "t_ec5f3c0ce9ee48": 7,
+    "t_efc3089d75a41b": 7,
+    "t_f6839ea3925c53": 7,
+    "t_fb00383031e671": 8
+  }
+}
