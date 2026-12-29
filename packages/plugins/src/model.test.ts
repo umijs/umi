@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @vitest-environment jsdom */
 
 import React, { act, useState } from 'react';
 import { createRoot, Root } from 'react-dom/client';
@@ -22,7 +22,7 @@ afterEach(() => {
 
 test('subscribing many components does linear work and still broadcasts model updates', () => {
   let setCount: (count: number) => void;
-  const selector = jest.fn((model) => model.count);
+  const selector = vi.fn((model) => model.count);
   function useCounter() {
     const [count, updateCount] = useState(0);
     setCount = updateCount;
@@ -85,7 +85,7 @@ test('a new subscriber catches model updates between render and subscription', (
 test('subscription catch-up preserves the callback error fallback', () => {
   let count = 0;
   const models = { counter: () => ({ count }) };
-  const selector = jest.fn((model) => {
+  const selector = vi.fn((model) => {
     if (model?.count === 1) {
       throw new Error('Cannot select this model value');
     }
@@ -120,7 +120,7 @@ test('subscription catch-up preserves the callback error fallback', () => {
 test('switching namespaces and unmounting remove previous subscriptions', () => {
   let setFirst: (count: number) => void;
   let setSecond: (count: number) => void;
-  const selector = jest.fn((model) => model.count);
+  const selector = vi.fn((model) => model.count);
   const models = {
     first: () => {
       const [count, setCount] = useState(10);
@@ -209,7 +209,7 @@ test('dependent models continue to propagate updates to consumers', () => {
 
 test('StrictMode resubscriptions do not duplicate model update notifications', () => {
   let setCount: (count: number) => void;
-  const selector = jest.fn((model) => model.count);
+  const selector = vi.fn((model) => model.count);
   function useCounter() {
     const [count, updateCount] = useState(0);
     setCount = updateCount;

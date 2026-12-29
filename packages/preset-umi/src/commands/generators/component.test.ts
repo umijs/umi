@@ -2,19 +2,13 @@ import { generateFile } from '@umijs/utils';
 import { join, normalize } from 'path';
 import { ComponentGenerator } from './component';
 
-jest.mock('@umijs/utils', () => {
-  // Require the original module to not be mocked...
-  const originalModule = jest.requireActual('@umijs/utils');
-
-  return {
-    __esModule: true, // Use it when dealing with esModules
-    ...originalModule,
-    generateFile: jest.fn(),
-  };
-});
+vi.mock(import('@umijs/utils'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  generateFile: vi.fn(),
+}));
 
 afterEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 test('generate component with single name', async () => {

@@ -12,7 +12,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  process.chdir(oldCwd);
+  // Worker threads cannot change the process directory.
+  if (process.cwd() !== oldCwd) process.chdir(oldCwd);
 });
 
 test('generate app', async () => {

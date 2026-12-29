@@ -1,6 +1,6 @@
 import react from './react';
 
-jest.mock('@vitejs/plugin-react', () => ({
+vi.mock('@vitejs/plugin-react', () => ({
   __esModule: true,
   default: () => [
     { name: 'vite:react-babel' },

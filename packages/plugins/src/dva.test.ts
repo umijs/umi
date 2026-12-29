@@ -82,7 +82,7 @@ function setupRouter() {
     back: record('back'),
     forward: record('forward'),
   };
-  const next = jest.fn((action) => action);
+  const next = vi.fn((action) => action);
   const dispatch = createRouterMiddleware(() => history)()(next);
   const navigate = (method: string, ...args: any[]) =>
     dispatch({
@@ -113,7 +113,7 @@ test.each(['push', 'replace'])(
   'routerMiddleware %s keeps the state of both forms',
   (method) => {
     const history = createMemoryHistory();
-    const dispatch = createRouterMiddleware(() => history)()(jest.fn());
+    const dispatch = createRouterMiddleware(() => history)()(vi.fn());
     const navigate = (...args: any[]) => {
       dispatch({
         type: '@@router/CALL_HISTORY_METHOD',

@@ -1,9 +1,10 @@
-/** @jest-environment jsdom */
+/** @vitest-environment jsdom */
 
 import { createBrowserHistory } from 'history';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Link, Outlet } from 'react-router-dom';
+import type { MockedFunction } from 'vitest';
 import { useClientLoaderData, useServerLoaderData } from './appContext';
 import { renderClient } from './browser';
 import type { ClientLoader } from './types';
@@ -259,7 +260,7 @@ test.each([
     if (reportLoader && serverData) reportLoader.hydrate = true;
 
     const requests: string[] = [];
-    globals.fetch = jest.fn(async (input: string) => {
+    globals.fetch = vi.fn(async (input: string) => {
       const { searchParams } = new URL(input, window.location.origin);
       const route = searchParams.get('route')!;
       const url = new URL(searchParams.get('url')!);
@@ -371,7 +372,7 @@ test.each(['initial render', 'navigation'])(
     const history = createBrowserHistory();
     type ResolveData = (data: Record<string, string>) => void;
     const pending = new Map<string, ResolveData[]>();
-    globals.fetch = jest.fn(async (input: string) => {
+    globals.fetch = vi.fn(async (input: string) => {
       const id = new URL(input, window.location.origin).searchParams.get(
         'route',
       )!;
@@ -481,7 +482,7 @@ test.each([
     }
 
     const locales: string[] = [];
-    globals.fetch = jest.fn(async (input: string) => {
+    globals.fetch = vi.fn(async (input: string) => {
       locales.push(
         new URL(input, window.location.origin).searchParams.get('locale')!,
       );
@@ -493,13 +494,13 @@ test.each([
       resumePreparation = resolve;
     });
     let locale = 'en';
-    const clientLoader = jest.fn(
+    const clientLoader = vi.fn(
       async ({ serverLoader }: Parameters<ClientLoader>[0]) => {
         await preparation;
         locale = 'zh';
         await serverLoader();
       },
-    ) as jest.MockedFunction<ClientLoader>;
+    ) as MockedFunction<ClientLoader>;
     clientLoader.hydrate = hydrate;
 
     const Browser = renderClient({

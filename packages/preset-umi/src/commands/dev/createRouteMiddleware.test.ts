@@ -13,10 +13,10 @@ function createApi(config: Record<string, any> = { utoopack: {} }) {
       ...config,
     },
     appData: { routes: {} },
-    onDevCompileDone: jest.fn((fn: (opts: { stats: any }) => void) => {
+    onDevCompileDone: vi.fn((fn: (opts: { stats: any }) => void) => {
       onCompileDone = fn;
     }),
-    applyPlugins: jest.fn(
+    applyPlugins: vi.fn(
       async ({ initialValue }: { initialValue: any }) => initialValue,
     ),
   };
@@ -42,8 +42,8 @@ function createStats(js: string, css?: string) {
 
 function request(middleware: RequestHandler) {
   const response = {
-    set: jest.fn(),
-    end: jest.fn(),
+    set: vi.fn(),
+    end: vi.fn(),
   };
   const html = new Promise<string>((resolve) => {
     response.end.mockImplementation(resolve);
@@ -51,7 +51,7 @@ function request(middleware: RequestHandler) {
   const completed = middleware(
     { path: '/', headers: { accept: 'text/html' } } as any,
     response as any,
-    jest.fn(),
+    vi.fn(),
   );
   return { html, completed, response };
 }

@@ -1,15 +1,17 @@
+import { mockRequire } from '../../../../test/lib/mockRequire';
 import lint from './lint';
-import { runUtlint } from './lint/utlint';
 
-jest.mock('./lint/utlint', () => ({ runUtlint: jest.fn() }));
-jest.mock('@umijs/lint', () => ({ __esModule: true, default: jest.fn() }));
-
-const legacyLint = require('@umijs/lint').default;
+const runUtlint = vi.fn<typeof import('./lint/utlint').runUtlint>();
+const legacyLint = vi.fn();
 const originalArgv = process.argv;
 let run: () => void;
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
+  mockRequire({
+    './lint/utlint': () => ({ runUtlint }),
+    '@umijs/lint': () => ({ default: legacyLint }),
+  });
   lint({
     cwd: '/project',
     registerCommand: (command) => {
@@ -90,6 +92,6 @@ test('does not opt in when the flag is disabled', async () => {
 });
 
 test('waits for utoo-lint and propagates startup failures', async () => {
-  jest.mocked(runUtlint).mockRejectedValueOnce(new Error('failed to start'));
+  runUtlint.mockRejectedValueOnce(new Error('failed to start'));
   await expect(runLint('--utlint')).rejects.toThrow('failed to start');
 });

@@ -10,7 +10,9 @@ import { dirname, join } from 'path';
 import { Mustache } from 'umi/plugin-utils';
 import antd from './antd';
 
-jest.mock('antd/package.json', () => ({ version: '5.17.0' }));
+// The plugin resolves and requires package.json dynamically.
+const antdPackage = require('antd/package.json');
+const originalVersion = antdPackage.version;
 
 function generateRuntime(
   antdConfig: Record<string, any>,
@@ -20,19 +22,19 @@ function generateRuntime(
   const api = {
     ...project,
     config: { antd: antdConfig, alias: {}, legacy },
-    describe: jest.fn(),
-    addRuntimePluginKey: jest.fn(),
-    onCheck: jest.fn(),
-    modifyAppData: jest.fn(),
-    modifyConfig: jest.fn(),
-    chainWebpack: jest.fn(),
-    addExtraBabelPlugins: jest.fn(),
-    onGenerateFiles: jest.fn(),
-    writeTmpFile: jest.fn(),
-    isPluginEnable: jest.fn(() => false),
-    addRuntimePlugin: jest.fn(),
-    addEntryImportsAhead: jest.fn(),
-    logger: { warn: jest.fn(), fatal: jest.fn() },
+    describe: vi.fn(),
+    addRuntimePluginKey: vi.fn(),
+    onCheck: vi.fn(),
+    modifyAppData: vi.fn(),
+    modifyConfig: vi.fn(),
+    chainWebpack: vi.fn(),
+    addExtraBabelPlugins: vi.fn(),
+    onGenerateFiles: vi.fn(),
+    writeTmpFile: vi.fn(),
+    isPluginEnable: vi.fn(() => false),
+    addRuntimePlugin: vi.fn(),
+    addEntryImportsAhead: vi.fn(),
+    logger: { warn: vi.fn(), fatal: vi.fn() },
   };
   antd(api as any);
   api.config = api.modifyConfig.mock.calls[0][0](api.config);
@@ -54,12 +56,13 @@ const originalAntdEnable = process.env.UMI_PLUGIN_ANTD_ENABLE;
 let frameworkPkgPath: string;
 
 beforeEach(() => {
+  antdPackage.version = '5.17.0';
   delete process.env.UMI_PLUGIN_ANTD_ENABLE;
   frameworkPkgPath = mkdtempSync(join(tmpdir(), 'umi-framework-antd-'));
 });
 
 afterEach(() => {
-  require('antd/package.json').version = '5.17.0';
+  antdPackage.version = originalVersion;
   if (originalAntdEnable === undefined) {
     delete process.env.UMI_PLUGIN_ANTD_ENABLE;
   } else {
@@ -159,7 +162,7 @@ test('an invalid framework path fails instead of silently using another antd', (
 test.each(['5.17.0', '6.0.0'])(
   'antd %s forwards layer without enabling ConfigProvider',
   (version) => {
-    require('antd/package.json').version = version;
+    antdPackage.version = version;
     const { config, content } = generateRuntime({
       styleProvider: { layer: true },
     });
@@ -219,7 +222,7 @@ test('no styleProvider keeps the wrapper disabled', () => {
 });
 
 test('antd 4 does not enable modern providers for layer', () => {
-  require('antd/package.json').version = '4.24.16';
+  antdPackage.version = '4.24.16';
   const { config, content } = generateRuntime({
     styleProvider: { layer: true },
   });

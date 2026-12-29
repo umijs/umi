@@ -31,7 +31,7 @@ afterEach(async () => {
     }
   } finally {
     server = undefined;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     rmSync(cwd, { recursive: true, force: true });
   }
 });
@@ -41,9 +41,9 @@ test.each([
   { mock: undefined, source: 'mock' },
   { mock: {}, source: 'mock' },
 ])('serves $source with mock set to $mock', async ({ mock, source }) => {
-  jest.spyOn(portfinder, 'getPortPromise').mockResolvedValue(0);
-  const createServer = jest.spyOn(http, 'createServer');
-  const registerCommand = jest.fn();
+  vi.spyOn(portfinder, 'getPortPromise').mockResolvedValue(0);
+  const createServer = vi.spyOn(http, 'createServer');
+  const registerCommand = vi.fn();
   preview({
     args: {},
     config: { base: '/', mock },

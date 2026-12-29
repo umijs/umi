@@ -97,7 +97,7 @@ export { root, subpath };`,
 );
 
 test('still rejects dependencies that cannot be resolved', async () => {
-  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
   try {
     await expect(
       createDep('not-installed').buildExposeContent(),

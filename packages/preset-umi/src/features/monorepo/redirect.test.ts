@@ -84,10 +84,10 @@ test.each([
         cwd,
         pkg,
         config: { monorepoRedirect: redirectConfig, alias: {} },
-        describe: jest.fn(),
+        describe: vi.fn(),
         EnableBy: { config: 'config' },
-        modifyConfig: jest.fn(),
-        modifyTSConfig: jest.fn(),
+        modifyConfig: vi.fn(),
+        modifyTSConfig: vi.fn(),
       };
       redirect(api as any);
       api.config = await api.modifyConfig.mock.calls[0][0](api.config);

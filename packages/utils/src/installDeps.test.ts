@@ -4,22 +4,22 @@ import { join } from 'path';
 import * as execa from '../compiled/execa';
 import installDeps from './installDeps';
 
-jest.mock('../compiled/execa', () => ({ execaCommandSync: jest.fn() }));
+vi.mock('../compiled/execa', () => ({ execaCommandSync: vi.fn() }));
 
 let cwd: string;
 beforeEach(() => {
   cwd = mkdtempSync(join(tmpdir(), 'umi-install-deps-'));
-  jest.spyOn(process, 'cwd').mockReturnValue(cwd);
-  jest.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(process, 'cwd').mockReturnValue(cwd);
+  vi.spyOn(console, 'log').mockImplementation(() => {});
 });
 afterEach(() => {
-  jest.restoreAllMocks();
-  (execa.execaCommandSync as jest.Mock).mockClear();
+  vi.restoreAllMocks();
+  vi.mocked(execa.execaCommandSync).mockClear();
   rmSync(cwd, { recursive: true, force: true });
 });
 
 function lastCommand() {
-  const calls = (execa.execaCommandSync as jest.Mock).mock.calls;
+  const calls = vi.mocked(execa.execaCommandSync).mock.calls;
   return calls[calls.length - 1][0] as string;
 }
 

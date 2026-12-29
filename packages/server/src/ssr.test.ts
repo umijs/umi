@@ -12,11 +12,11 @@ test('renders nested metadata in route order and keeps it local to the page', as
     finishChildMetadata = resolve;
   });
 
-  const parentMetadataLoader = jest.fn((title: string) => ({
+  const parentMetadataLoader = vi.fn((title: string) => ({
     title,
     metas: [{ name: 'section', content: title }],
   }));
-  const childMetadataLoader = jest.fn(async (title: string) => {
+  const childMetadataLoader = vi.fn(async (title: string) => {
     finishChildMetadata();
     return { title, metas: [{ name: 'chapter', content: title }] };
   });
@@ -34,7 +34,7 @@ test('renders nested metadata in route order and keeps it local to the page', as
         metadataLoader: childMetadataLoader,
       }),
     },
-    pluginManager: { applyPlugins: jest.fn() },
+    pluginManager: { applyPlugins: vi.fn() },
     manifest: { assets: {} },
     getRoutes: () => ({
       routes: {
@@ -73,7 +73,7 @@ test('renders nested metadata in route order and keeps it local to the page', as
         ),
         React.createElement('body'),
       ),
-    createHistory: jest.fn(),
+    createHistory: vi.fn(),
     reactVersion: React.version,
     ServerInsertedHTMLContext:
       React.createContext<ServerInsertedHTMLHook | null>(null),

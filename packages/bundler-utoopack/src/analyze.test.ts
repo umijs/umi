@@ -1,5 +1,5 @@
-jest.mock('@umijs/bundler-webpack', () => ({
-  getConfig: jest.fn(async () => ({
+vi.mock('@umijs/bundler-webpack', () => ({
+  getConfig: vi.fn(async () => ({
     output: {},
     resolve: {
       alias: {},
@@ -20,8 +20,8 @@ jest.mock('@umijs/bundler-webpack', () => ({
   },
 }));
 
-jest.mock('@utoo/pack', () => ({
-  compatOptionsFromWebpack: jest.fn((webpackConfig) => ({
+vi.mock('@utoo/pack', () => ({
+  compatOptionsFromWebpack: vi.fn((webpackConfig) => ({
     config: {
       entry: webpackConfig.entry,
       output: {},
@@ -30,32 +30,29 @@ jest.mock('@utoo/pack', () => ({
       },
     },
   })),
-  findRootDir: jest.fn((cwd: string) => cwd),
-  build: jest.fn(),
-  analyze: jest.fn(),
-  serveAnalyzeReport: jest.fn(),
+  findRootDir: vi.fn((cwd: string) => cwd),
+  build: vi.fn(),
+  analyze: vi.fn(),
+  serveAnalyzeReport: vi.fn(),
 }));
 
 import { getConfig } from '@umijs/bundler-webpack';
-import {
-  findRootDir,
-  analyze as utooPackAnalyze,
-  build as utooPackBuild,
-  serveAnalyzeReport as utooPackServeAnalyzeReport,
-} from '@utoo/pack';
+import * as pack from '@utoo/pack';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import type { Mock } from 'vitest';
+import { mockRequire } from '../../../test/lib/mockRequire';
 import { analyze, serveAnalyzeReport } from './analyze';
 import { getProdUtooPackConfig, normalizeUtoopackPath } from './config';
 
 type IUtoopackAnalyzeOpts = import('./analyze').IUtoopackAnalyzeOpts;
 
-const mockedGetConfig = getConfig as jest.Mock;
-const mockedUtooPackAnalyze = utooPackAnalyze as jest.Mock;
-const mockedUtooPackBuild = utooPackBuild as jest.Mock;
-const mockedFindRootDir = findRootDir as jest.Mock;
-const mockedUtooPackServe = utooPackServeAnalyzeReport as jest.Mock;
+const mockedGetConfig = getConfig as Mock;
+const mockedUtooPackAnalyze = pack.analyze as Mock;
+const mockedUtooPackBuild = pack.build as Mock;
+const mockedFindRootDir = pack.findRootDir as Mock;
+const mockedUtooPackServe = pack.serveAnalyzeReport as Mock;
 
 // Explicit utoopack root config keeps rootDir resolution off the filesystem.
 const UTOOPACK_ROOT = 'packages/utoo-root';
@@ -93,6 +90,7 @@ async function withoutPackExport(
 }
 
 beforeEach(() => {
+  mockRequire({ '@utoo/pack': () => ({ ...pack }) });
   cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'umi-utoo-analyze-'));
   normalizedCwd = normalizeUtoopackPath(cwd);
   expectedRootDir = normalizeUtoopackPath(
@@ -169,7 +167,7 @@ describe('serveAnalyzeReport', () => {
   test('serveAnalyzeReport should forward both args and pass through the server handle', async () => {
     const serverHandle = {
       url: 'http://127.0.0.1:8888',
-      close: jest.fn(async () => {}),
+      close: vi.fn(async () => {}),
     };
     mockedUtooPackServe.mockResolvedValue(serverHandle);
 

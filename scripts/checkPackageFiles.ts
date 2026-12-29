@@ -49,7 +49,7 @@ eachPkg(getPkgs(), ({ pkgJson, dir, name, pkgPath }) => {
   }
 
   /**
-   * check jest `test` script exist
+   * Set the test script for packages with unit tests.
    */
   const testFiles = glob.sync(`${path.join(dir)}/src/**/*.test.ts`);
   const oldPkgJson = lodash.cloneDeep(pkgJson);

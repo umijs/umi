@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @vitest-environment jsdom */
 
 import { Mustache, winPath } from '@umijs/utils';
 import { readFileSync } from 'fs';
@@ -54,9 +54,9 @@ test('forwards traversal calls to runtime history overrides', () => {
     type: 'memory',
     initialEntries: ['/first', '/second', '/third'],
   });
-  const back = jest.spyOn(navigator, 'back');
-  const forward = jest.spyOn(navigator, 'forward');
-  const go = jest.spyOn(navigator, 'go');
+  const back = vi.spyOn(navigator, 'back');
+  const forward = vi.spyOn(navigator, 'forward');
+  const go = vi.spyOn(navigator, 'go');
 
   generated.history.back();
   expect(back).toHaveBeenCalledTimes(1);
@@ -125,7 +125,7 @@ test.each([
     });
     const { history } = generated;
     const original = navigator[method];
-    const override = jest.fn(history[method]);
+    const override = vi.fn(history[method]);
     history[method] = override;
 
     history[method](...args);

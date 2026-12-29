@@ -29,7 +29,7 @@ test.each(['-', '_', 'x', '.'])(
       }
       writeFileSync(join(local, 'fil.ts'), 'export default {};');
       writeFileSync(join(local, 'enUS.ts'), 'export default {};');
-      const addAntdLocales = jest.fn(async () => []);
+      const addAntdLocales = vi.fn(async () => []);
       const list = await getLocaleList({
         localeFolder: 'locales',
         separator,

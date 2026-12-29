@@ -30,7 +30,7 @@ function setup(env = 'development') {
   const watcher = Object.assign(Promise.resolve(), {
     once: events.once.bind(events),
   });
-  const spawn = jest
+  const spawn = vi
     .fn()
     .mockReturnValueOnce(initialRun)
     .mockReturnValue(watcher);
@@ -49,7 +49,7 @@ function setup(env = 'development') {
     },
   });
   let start!: () => Promise<void>;
-  const logger = { warn: jest.fn(), info: jest.fn(), error: jest.fn() };
+  const logger = { warn: vi.fn(), info: vi.fn(), error: vi.fn() };
   exports.default({
     cwd,
     env,

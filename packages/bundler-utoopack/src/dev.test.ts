@@ -1,5 +1,5 @@
-jest.mock('@umijs/bundler-webpack', () => ({
-  getConfig: jest.fn(async (opts) => ({
+vi.mock('@umijs/bundler-webpack', () => ({
+  getConfig: vi.fn(async (opts) => ({
     entry: opts.entry,
     output: {},
     plugins: [],
@@ -22,8 +22,8 @@ jest.mock('@umijs/bundler-webpack', () => ({
   },
 }));
 
-jest.mock('@utoo/pack', () => ({
-  compatOptionsFromWebpack: jest.fn((webpackConfig) => ({
+vi.mock('@utoo/pack', () => ({
+  compatOptionsFromWebpack: vi.fn((webpackConfig) => ({
     config: {
       entry: webpackConfig.entry,
       output: {},
@@ -32,19 +32,21 @@ jest.mock('@utoo/pack', () => ({
       },
     },
   })),
-  findRootDir: jest.fn((cwd) => cwd),
-  serve: jest.fn(),
+  findRootDir: vi.fn((cwd) => cwd),
+  serve: vi.fn(),
 }));
 
-import { serve } from '@utoo/pack';
+import * as pack from '@utoo/pack';
 import fs from 'fs';
 import http from 'http';
 import net from 'net';
 import os from 'os';
 import path from 'path';
+import type { Mock } from 'vitest';
+import { mockRequire } from '../../../test/lib/mockRequire';
 import { dev } from './index';
 
-const mockedServe = serve as jest.Mock;
+const mockedServe = pack.serve as Mock;
 type DevServerClientBuildContext =
   import('@utoo/pack').DevServerClientBuildContext;
 type CreateServer = typeof import('http')['createServer'];
@@ -54,6 +56,7 @@ const serverSockets = new WeakMap<HttpServer, Set<Socket>>();
 let cwd: string;
 
 beforeEach(() => {
+  mockRequire({ '@utoo/pack': () => pack });
   cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'umi-utoo-dev-'));
 });
 
@@ -187,7 +190,7 @@ test.each([false, true])(
   async (fullStats) => {
     const port = await getAvailablePortPair();
     const events: string[] = [];
-    const onDevCompileDone = jest.fn(
+    const onDevCompileDone = vi.fn(
       async ({ isFirstCompile }: { isFirstCompile: boolean; stats: any }) => {
         expect(await request(port, '/check-ready')).toEqual({
           statusCode: 200,
@@ -200,7 +203,7 @@ test.each([false, true])(
       },
     );
     const backend = createBackend([], 'backend-ready');
-    const packClose = jest.fn(() => close(backend));
+    const packClose = vi.fn(() => close(backend));
     let onClientBuild!: (
       context: DevServerClientBuildContext,
     ) => void | Promise<void>;
@@ -304,7 +307,7 @@ test('serializes rebuild hooks after the initial hook and recovers after a hook 
   const initialHookStarted = new Promise<void>((resolve) => {
     markInitialHookStarted = resolve;
   });
-  const onDevCompileDone = jest.fn(
+  const onDevCompileDone = vi.fn(
     async ({ isFirstCompile }: { isFirstCompile: boolean; stats: any }) => {
       if (isFirstCompile) {
         markInitialHookStarted();
@@ -380,7 +383,7 @@ test('serializes rebuild hooks after the initial hook and recovers after a hook 
 
 test('publishes the initial build once for pack versions with only onReady', async () => {
   const port = await getAvailablePortPair();
-  const onDevCompileDone = jest.fn();
+  const onDevCompileDone = vi.fn();
   let closeDev: (() => Promise<void>) | undefined;
   mockedServe.mockImplementation(async (_config, _cwd, _rootDir, opts) => {
     await opts.onReady?.({
@@ -427,7 +430,7 @@ test('routes WebSocket upgrades to the matching proxy only', async () => {
   const port = await getAvailablePortPair();
   const createdServers: HttpServer[] = [];
   const createServer = http.createServer.bind(http);
-  const createServerSpy = jest.spyOn(http, 'createServer').mockImplementation(((
+  const createServerSpy = vi.spyOn(http, 'createServer').mockImplementation(((
     ...args: Parameters<CreateServer>
   ) => {
     const server = trackSockets(createServer(...args));
@@ -492,7 +495,7 @@ test('waits for readiness and routes to the actual internal port', async () => {
   const utooUpgrades: string[] = [];
   const createdServers: HttpServer[] = [];
   const createServer = http.createServer.bind(http);
-  const createServerSpy = jest.spyOn(http, 'createServer').mockImplementation(((
+  const createServerSpy = vi.spyOn(http, 'createServer').mockImplementation(((
     ...args: Parameters<CreateServer>
   ) => {
     const server = trackSockets(createServer(...args));

@@ -1,6 +1,6 @@
 import target from './target';
 
-jest.mock('../../../compiled/@vitejs/plugin-legacy', () => ({
+vi.mock('../../../compiled/@vitejs/plugin-legacy', () => ({
   __esModule: true,
   default: () => [{ name: 'vite:legacy-config' }],
 }));

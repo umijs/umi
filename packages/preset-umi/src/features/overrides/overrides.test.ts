@@ -4,9 +4,9 @@ import { join } from 'path';
 import { watch } from '../../commands/dev/watch';
 import overrides from './overrides';
 
-jest.mock('../../commands/dev/watch', () => ({
-  ...jest.requireActual('../../commands/dev/watch'),
-  watch: jest.fn(),
+vi.mock('../../commands/dev/watch', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../commands/dev/watch')>()),
+  watch: vi.fn(),
 }));
 
 test('regenerates CSS for imported Less changes and updates the watched imports', async () => {
@@ -14,8 +14,8 @@ test('regenerates CSS for imported Less changes and updates the watched imports'
   const entry = join(cwd, 'overrides.less');
   const menu = join(cwd, 'menu.less');
   const theme = join(cwd, 'theme.less');
-  const watcher = { add: jest.fn(), unwatch: jest.fn() };
-  const watchMock = jest.mocked(watch);
+  const watcher = { add: vi.fn(), unwatch: vi.fn() };
+  const watchMock = vi.mocked(watch);
   watchMock.mockReturnValue(watcher as any);
   try {
     const api = {
@@ -23,10 +23,10 @@ test('regenerates CSS for imported Less changes and updates the watched imports'
       appData: { overridesCSS: [entry] },
       paths: { absTmpPath: cwd },
       config: {},
-      logger: { error: jest.fn() },
-      onGenerateFiles: jest.fn(),
-      addEntryImports: jest.fn(),
-      writeTmpFile: jest.fn(),
+      logger: { error: vi.fn() },
+      onGenerateFiles: vi.fn(),
+      addEntryImports: vi.fn(),
+      writeTmpFile: vi.fn(),
     };
     overrides(api as any);
     const generate = api.onGenerateFiles.mock.calls[0][0];

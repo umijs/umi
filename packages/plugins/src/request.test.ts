@@ -1,15 +1,15 @@
-import { runInNewContext } from 'vm';
 import * as ts from 'typescript';
+import { runInNewContext } from 'vm';
 import request from './request';
 
 function getFormatResult(dataField?: string) {
   const api = {
-    describe: jest.fn(),
+    describe: vi.fn(),
     EnableBy: { config: 'config' },
     config: { request: { dataField } },
-    addRuntimePluginKey: jest.fn(),
-    onGenerateFiles: jest.fn(),
-    writeTmpFile: jest.fn(),
+    addRuntimePluginKey: vi.fn(),
+    onGenerateFiles: vi.fn(),
+    writeTmpFile: vi.fn(),
   };
   request(api as any);
   api.onGenerateFiles.mock.calls[0][0]();

@@ -10,12 +10,12 @@ function setup(extraRoutePaths: unknown, routes = {}, workerConfig = {}) {
     EnableBy,
     config,
     appData,
-    describe: jest.fn(),
-    onCheck: jest.fn(),
-    modifyExportHTMLFiles: jest.fn(),
-    onGenerateFiles: jest.fn(),
-    addRuntimePlugin: jest.fn(),
-    writeTmpFile: jest.fn(),
+    describe: vi.fn(),
+    onCheck: vi.fn(),
+    modifyExportHTMLFiles: vi.fn(),
+    onGenerateFiles: vi.fn(),
+    addRuntimePlugin: vi.fn(),
+    writeTmpFile: vi.fn(),
   };
 
   exportStatic(api as unknown as IApi);

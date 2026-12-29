@@ -33,9 +33,9 @@ test('keeps independent groups of unnamed lazy imports in separate shared chunks
       );
     }
 
-    const splitChunks = jest.fn();
+    const splitChunks = vi.fn();
     codeSplitting({
-      describe: jest.fn(),
+      describe: vi.fn(),
       EnableBy: { config: 'config' },
       env: 'production',
       config: { codeSplitting: { jsStrategy: 'granularChunks' } },

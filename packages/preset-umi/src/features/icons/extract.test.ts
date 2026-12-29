@@ -39,6 +39,6 @@ test('icon in jsx props', () => {
   ]);
 });
 
-xtest('only the first icon attribute is valid', () => {
+test.skip('only the first icon attribute is valid', () => {
   expect(extractIcons(`<Icon icon="foo" icon="bar" />`)).toEqual(['foo']);
 });

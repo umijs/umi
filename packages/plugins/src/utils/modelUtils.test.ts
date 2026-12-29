@@ -191,7 +191,7 @@ const topologicalSort = (
   cases: Array<{ namespace: string; deps: string[] }>,
 ) => {
   const models = cases.map((c, i) => {
-    const mock = jest
+    const mock = vi
       .spyOn(Model.prototype, 'findDeps')
       .mockImplementation(() => {
         return c.deps;

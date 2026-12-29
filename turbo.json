@@ -13,13 +13,15 @@
       "cache": false
     },
     "test": {
-      "outputs": [".jest-cache/**"]
+      "outputs": []
     }
   },
   "globalDependencies": [
     "tsconfig.base.json",
     "tsconfig.json",
-    "jest.config.ts",
+    "vitest.config.ts",
+    "test/setup.ts",
+    "test/lib/mockRequire.ts",
     ".father.base.ts"
   ]
 }

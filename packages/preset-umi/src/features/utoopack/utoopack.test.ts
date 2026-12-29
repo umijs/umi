@@ -4,23 +4,22 @@ import utoopack, { runBundleAnalyze } from './utoopack';
 
 type IApi = import('../../types').IApi;
 
-jest.mock('@umijs/utils', () => {
-  const originalModule = jest.requireActual('@umijs/utils');
+vi.mock(import('@umijs/utils'), async (importOriginal) => {
+  const originalModule = await importOriginal();
   return {
-    __esModule: true,
     ...originalModule,
     logger: {
       ...originalModule.logger,
-      event: jest.fn(),
-      ready: jest.fn(),
-      error: jest.fn(),
+      event: vi.fn(),
+      ready: vi.fn(),
+      error: vi.fn(),
     },
   };
 });
 
 const mockUtooBundler = {
-  analyze: jest.fn(),
-  serveAnalyzeReport: jest.fn(),
+  analyze: vi.fn(),
+  serveAnalyzeReport: vi.fn(),
 };
 
 const REPORT_OUTPUT_PATH = '/mock/project/.turbopack/analyze';
@@ -35,9 +34,9 @@ beforeEach(() => {
   originalStdoutIsTTY = process.stdout.isTTY;
   mockUtooBundler.analyze.mockReset();
   mockUtooBundler.serveAnalyzeReport.mockReset();
-  (logger.event as jest.Mock).mockClear();
-  (logger.ready as jest.Mock).mockClear();
-  (logger.error as jest.Mock).mockClear();
+  vi.mocked(logger.event).mockClear();
+  vi.mocked(logger.ready).mockClear();
+  vi.mocked(logger.error).mockClear();
 });
 
 afterEach(() => {
@@ -49,7 +48,7 @@ afterEach(() => {
     }
   });
   setStdoutIsTTY(originalStdoutIsTTY);
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 function setStdoutIsTTY(value: boolean | undefined) {
@@ -63,15 +62,15 @@ function setStdoutIsTTY(value: boolean | undefined) {
 
 function createApi() {
   return {
-    describe: jest.fn(),
-    onCheck: jest.fn(),
-    modifyAppData: jest.fn(),
-    modifyConfig: jest.fn(),
-    onStart: jest.fn(),
-    onDevCompileDone: jest.fn(),
-    onBuildComplete: jest.fn(),
-    addHTMLStyles: jest.fn(),
-    addHTMLHeadScripts: jest.fn(),
+    describe: vi.fn(),
+    onCheck: vi.fn(),
+    modifyAppData: vi.fn(),
+    modifyConfig: vi.fn(),
+    onStart: vi.fn(),
+    onDevCompileDone: vi.fn(),
+    onBuildComplete: vi.fn(),
+    addHTMLStyles: vi.fn(),
+    addHTMLHeadScripts: vi.fn(),
     config: { publicPath: '/static/' },
     userConfig: { utoopack: {} },
   };
@@ -80,21 +79,19 @@ function createApi() {
 // Injectable logger stub for direct runBundleAnalyze calls.
 function createTestLogger(overrides: Record<string, any> = {}) {
   return {
-    event: jest.fn(),
-    ready: jest.fn(),
-    error: jest.fn(),
+    event: vi.fn(),
+    ready: vi.fn(),
+    error: vi.fn(),
     ...overrides,
   } as any;
 }
 
 function mockExit() {
-  return jest
-    .spyOn(process, 'exit')
-    .mockImplementation(() => undefined as never);
+  return vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
 }
 
 function mockAnalyzeOk(serverUrl = 'http://127.0.0.1:8888') {
-  const server = { url: serverUrl, close: jest.fn(async () => {}) };
+  const server = { url: serverUrl, close: vi.fn(async () => {}) };
   mockUtooBundler.analyze.mockResolvedValue({
     outputPath: REPORT_OUTPUT_PATH,
   });
@@ -177,16 +174,16 @@ test.each([
     setStdoutIsTTY(false);
     process.env.ANALYZE = analyze;
     mockAnalyzeOk();
-    jest.spyOn(rimraf, 'sync').mockImplementation(() => {});
-    jest.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(rimraf, 'sync').mockImplementation(() => {});
+    vi.spyOn(console, 'log').mockImplementation(() => {});
     const bundler = {
       ...mockUtooBundler,
-      build: jest.fn().mockResolvedValue({ toJson: () => ({}) }),
+      build: vi.fn().mockResolvedValue({ toJson: () => ({}) }),
     };
     const entry = { umi: '/mock/project/.umi-production/umi.ts' };
     const api = {
-      registerCommand: jest.fn(),
-      applyPlugins: jest.fn(async ({ key, initialValue }: any) => {
+      registerCommand: vi.fn(),
+      applyPlugins: vi.fn(async ({ key, initialValue }: any) => {
         if (key === 'modifyUniBundler') return bundler;
         if (key === 'modifyUniBundlerOpts') return { ...initialValue, entry };
         return initialValue;
@@ -310,7 +307,7 @@ test('runBundleAnalyze when bundler lacks analyze fn should fail fast with upgra
   const testLogger = createTestLogger();
   const legacyBundler = {
     analyze: undefined,
-    serveAnalyzeReport: jest.fn(),
+    serveAnalyzeReport: vi.fn(),
   } as any;
 
   await runBundleAnalyze(legacyBundler, { cwd: '/mock/project' }, testLogger);
@@ -329,7 +326,7 @@ test('runBundleAnalyze when serve succeeds but a later step throws should close 
   const exitSpy = mockExit();
   const serverHandle = mockAnalyzeOk();
   const testLogger = createTestLogger({
-    ready: jest.fn(() => {
+    ready: vi.fn(() => {
       throw new Error('logger ready blew up');
     }),
   });

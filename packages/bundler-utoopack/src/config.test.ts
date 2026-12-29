@@ -1,5 +1,5 @@
-jest.mock('@umijs/bundler-webpack', () => ({
-  getConfig: jest.fn(async () => ({
+vi.mock('@umijs/bundler-webpack', () => ({
+  getConfig: vi.fn(async () => ({
     output: {},
     resolve: {
       alias: {},
@@ -20,8 +20,8 @@ jest.mock('@umijs/bundler-webpack', () => ({
   },
 }));
 
-jest.mock('@utoo/pack', () => ({
-  compatOptionsFromWebpack: jest.fn((webpackConfig) => ({
+vi.mock('@utoo/pack', () => ({
+  compatOptionsFromWebpack: vi.fn((webpackConfig) => ({
     config: {
       entry: webpackConfig.entry,
       output: {},
@@ -36,6 +36,7 @@ import { getConfig } from '@umijs/bundler-webpack';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import type { Mock } from 'vitest';
 import {
   getDevUtooPackConfig,
   getProdUtooPackConfig,
@@ -51,7 +52,7 @@ class MiniCssExtractPlugin {
   }
 }
 
-const mockedGetConfig = getConfig as jest.Mock;
+const mockedGetConfig = getConfig as Mock;
 
 function createWebpackConfig(
   miniCssExtractOptions?: {

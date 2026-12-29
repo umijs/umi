@@ -1,6 +1,6 @@
-import path from 'path';
 import webpack from '@umijs/bundler-webpack/compiled/webpack';
-import { resolvePublicPath, MFSU } from './mfsu';
+import path from 'path';
+import { MFSU, resolvePublicPath } from './mfsu';
 
 const webpackBaseContext = path.join(__dirname, '../../');
 
@@ -39,7 +39,7 @@ describe('mfsu', () => {
   });
 
   test('setWebpackConfig throw Error if entry not exist', async () => {
-    expect(
+    await expect(
       mfsu.setWebpackConfig({
         config: {
           entry: './fixtures/not-exist',
@@ -52,7 +52,7 @@ describe('mfsu', () => {
 
   // make sure context has a non-undefined value
   test('setWebpackConfig without specific context throw Error if entry not exist', async () => {
-    expect(
+    await expect(
       mfsu.setWebpackConfig({
         config: {
           entry: './fixtures/not-exist',

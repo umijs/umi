@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @vitest-environment jsdom */
 
 import React from 'react';
 import { flushSync } from 'react-dom';
@@ -29,7 +29,7 @@ test.each([
   (type, pathname, to, suffix) => {
     const container = document.createElement('div');
     const root = createRoot(container);
-    const preloadRoute = jest.fn();
+    const preloadRoute = vi.fn();
     const app = {
       routes: {},
       routeComponents: {},
@@ -106,10 +106,10 @@ test.each([
 ])(
   'handles pending intent prefetch on %j',
   ({ action, handler, prefetchTimeout = 50 }) => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const container = document.createElement('div');
     const root = createRoot(container);
-    const preloadRoute = jest.fn();
+    const preloadRoute = vi.fn();
     const app = {
       routes: {},
       routeComponents: {},
@@ -119,7 +119,7 @@ test.each([
       serverLoaderData: {},
       preloadRoute,
     };
-    const onHover = jest.fn();
+    const onHover = vi.fn();
     const hoverProps = handler ? { [handler]: onHover } : {};
     function render(to: string, enabled = true) {
       flushSync(() => {
@@ -146,7 +146,7 @@ test.each([
       const link = container.querySelector('a')!;
       const child = link.querySelector('span')!;
       child.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-      if (prefetchTimeout) jest.advanceTimersByTime(prefetchTimeout / 2);
+      if (prefetchTimeout) vi.advanceTimersByTime(prefetchTimeout / 2);
       expect(preloadRoute).not.toHaveBeenCalled();
 
       if (action === 'leave') {
@@ -158,7 +158,7 @@ test.each([
       } else if (action === 'disable') {
         render('/orders', false);
       }
-      jest.advanceTimersByTime(prefetchTimeout / 2);
+      vi.advanceTimersByTime(prefetchTimeout / 2);
       if (handler) {
         expect(onHover).toHaveBeenCalledTimes(1);
       }
@@ -170,7 +170,7 @@ test.each([
       }
     } finally {
       root.unmount();
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   },
 );
@@ -178,7 +178,7 @@ test.each([
 test('prefetches the current render destination once, including search and hash', () => {
   const container = document.createElement('div');
   const root = createRoot(container);
-  const preloadRoute = jest.fn();
+  const preloadRoute = vi.fn();
   const app = {
     routes: {},
     routeComponents: {},
@@ -229,7 +229,7 @@ test('exposes the anchor during layout and clears its ref on unmount', () => {
   const container = document.createElement('div');
   const root = createRoot(container);
   const ref = React.createRef<HTMLAnchorElement>();
-  const onLayout = jest.fn();
+  const onLayout = vi.fn();
   function Parent() {
     React.useLayoutEffect(() => {
       onLayout(ref.current);
@@ -255,8 +255,8 @@ test('exposes the anchor during layout and clears its ref on unmount', () => {
 test('only notifies callback refs when attached or detached', () => {
   const container = document.createElement('div');
   const root = createRoot(container);
-  const first = jest.fn();
-  const second = jest.fn();
+  const first = vi.fn();
+  const second = vi.fn();
 
   function render(ref: React.RefCallback<HTMLAnchorElement>, to: string) {
     flushSync(() => {

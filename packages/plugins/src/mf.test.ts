@@ -179,7 +179,7 @@ async function executePlugin(mfConfig: any) {
     plugins: [],
   };
 
-  const webpack = { container: { ModuleFederationPlugin: jest.fn() } };
+  const webpack = { container: { ModuleFederationPlugin: vi.fn() } };
 
   let modifier: Function | null = null;
 
@@ -198,10 +198,10 @@ async function executePlugin(mfConfig: any) {
       mf: mfConfig,
     },
     logger: {
-      info: jest.fn(),
-      warn: jest.fn(),
-      error: jest.fn(),
-      debug: jest.fn(),
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+      debug: vi.fn(),
     },
     onGenerateFiles() {},
     describe() {},

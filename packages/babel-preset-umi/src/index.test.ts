@@ -136,7 +136,7 @@ test('typescript with allowDeclareFields', () => {
   ).toContain(`_defineProperty(this, "bar", void 0);`);
 });
 
-xtest('typescript with onlyRemoveTypeImports', () => {
+test.skip('typescript with onlyRemoveTypeImports', () => {
   expect(
     doTransform({
       code: `import { c } from 'b'; import type { b } from 'c';`,

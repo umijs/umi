@@ -1,17 +1,16 @@
-import { prompts, fsExtra, generateFile } from '@umijs/utils';
+import { fsExtra, generateFile, prompts } from '@umijs/utils';
 import { existsSync } from 'fs';
 import { join } from 'path';
 import rimraf from 'rimraf';
 import { TEMPLATES_DIR } from '../../constants';
 import { ETempDir, processGenerateFiles, tryEject } from './utils';
 
-jest.mock('@umijs/utils', () => {
-  let originalModule = jest.requireActual('@umijs/utils');
+vi.mock(import('@umijs/utils'), async (importOriginal) => {
+  const originalModule = await importOriginal();
 
   return {
-    __esModule: true,
     ...originalModule,
-    generateFile: jest.fn(),
+    generateFile: vi.fn(),
     logger: {
       ...originalModule.logger,
       info: () => {},
@@ -21,7 +20,7 @@ jest.mock('@umijs/utils', () => {
 
 describe('processGenerateFile', () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   const fallbackPath = join(TEMPLATES_DIR, 'generate/page');

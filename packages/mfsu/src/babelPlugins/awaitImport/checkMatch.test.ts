@@ -106,7 +106,7 @@ test('absolute path within node_modules', () => {
   });
 });
 
-xtest('absolute path within umi/packages', () => {
+test.skip('absolute path within umi/packages', () => {
   expect(
     checkMatch({
       value: '/foo/umi-next/packages/bar',

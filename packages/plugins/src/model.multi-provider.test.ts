@@ -1,6 +1,7 @@
-/** @jest-environment jsdom */
+/** @vitest-environment jsdom */
 import React, { act, useLayoutEffect, useState } from 'react';
 import { createRoot, Root } from 'react-dom/client';
+import type { MockInstance } from 'vitest';
 import { Provider, useModel } from '../libs/model';
 
 test('existing and late subscribers remain consistent across shared roots', () => {
@@ -73,12 +74,12 @@ test('existing and late subscribers remain consistent across shared roots', () =
 
 describe('shared runtime initialization', () => {
   let mounted: { root: Root; container: HTMLDivElement }[];
-  let errors: jest.SpyInstance;
+  let errors: MockInstance<typeof console.error>;
 
   beforeEach(() => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
     mounted = [];
-    errors = jest.spyOn(console, 'error');
+    errors = vi.spyOn(console, 'error');
   });
 
   afterEach(() => {
@@ -120,11 +121,11 @@ describe('shared runtime initialization', () => {
       let update: (count: number) => void;
       let committed = false;
       const notifications: boolean[] = [];
-      const firstSelector = jest.fn((model) => {
+      const firstSelector = vi.fn((model) => {
         notifications.push(committed);
         return model.count;
       });
-      const secondSelector = jest.fn((model) => model.count);
+      const secondSelector = vi.fn((model) => model.count);
       function useCounter() {
         const [count, setCount] = useState(0);
         update = setCount;
@@ -181,9 +182,9 @@ describe('shared runtime initialization', () => {
   test('initialization broadcasts once while later subscriptions stay linear', () => {
     let update: (count: number) => void;
     let showLate: () => void;
-    const firstSelector = jest.fn((model) => model.count);
-    const secondSelector = jest.fn((model) => model.count);
-    const lateSelector = jest.fn((model) => model.count);
+    const firstSelector = vi.fn((model) => model.count);
+    const secondSelector = vi.fn((model) => model.count);
+    const lateSelector = vi.fn((model) => model.count);
     function useCounter() {
       const [count, setCount] = useState(0);
       update = setCount;

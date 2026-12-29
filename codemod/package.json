@@ -19,7 +19,7 @@
     "dev": "father dev",
     "doctor": "father doctor",
     "release": "father doctor && esno ../scripts/release.ts --pkg codemod",
-    "test": "jest"
+    "test": "vitest run --config ../vitest.config.ts"
   },
   "dependencies": {
     "@umijs/ast": "workspace:*",

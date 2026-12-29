@@ -2,18 +2,13 @@ import { generateFile } from '@umijs/utils';
 import { join, normalize } from 'path';
 import { PageGenerator } from './page';
 
-jest.mock('@umijs/utils', () => {
-  let originalModule = jest.requireActual('@umijs/utils');
-
-  return {
-    __esModule: true,
-    ...originalModule,
-    generateFile: jest.fn(),
-  };
-});
+vi.mock(import('@umijs/utils'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  generateFile: vi.fn(),
+}));
 
 afterEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe('page generator', function () {
@@ -227,7 +222,7 @@ describe('page generator', function () {
 
 describe('page generate in interactive way', function () {
   it('generate page with default name when no answer', async () => {
-    const prompts = jest.fn();
+    const prompts = vi.fn();
 
     const g = new PageGenerator({
       absPagesPath: '/pages/',
@@ -262,7 +257,7 @@ describe('page generate in interactive way', function () {
   });
 
   it('generate index page when answer file name', async () => {
-    const prompts = jest.fn();
+    const prompts = vi.fn();
     const g = new PageGenerator({
       absPagesPath: '/pages/',
       args: { _: [] },
@@ -296,7 +291,7 @@ describe('page generate in interactive way', function () {
   });
 
   it('generate page with trimmed file name', async () => {
-    const prompts = jest.fn();
+    const prompts = vi.fn();
     const g = new PageGenerator({
       absPagesPath: '/pages/',
       args: { _: [] },
@@ -313,7 +308,7 @@ describe('page generate in interactive way', function () {
   });
 
   it('generate default page with blank input', async () => {
-    const prompts = jest.fn();
+    const prompts = vi.fn();
     const g = new PageGenerator({
       absPagesPath: '/pages/',
       args: { _: [] },

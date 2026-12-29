@@ -16,12 +16,12 @@ let cwd: string;
 beforeEach(() => {
   // Keep the fixture within the workspace so it can use the installed Jest and Umi.
   cwd = mkdtempSync(join(__dirname, '.jest-app-'));
-  jest
-    .spyOn(GeneratorHelper.prototype, 'installDeps')
-    .mockImplementation(() => {});
+  vi.spyOn(GeneratorHelper.prototype, 'installDeps').mockImplementation(
+    () => {},
+  );
 });
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
   rmSync(cwd, { recursive: true, force: true });
 });
 
@@ -32,8 +32,8 @@ async function generate(useTestingLibrary: boolean) {
     pkgPath: join(cwd, 'package.json'),
     paths: { cwd, absSrcPath: cwd },
     appData: { umi: { importSource: 'umi' } },
-    describe: jest.fn(),
-    registerGenerator: jest.fn(),
+    describe: vi.fn(),
+    registerGenerator: vi.fn(),
   };
   generator(api as any);
   prompts.inject([useTestingLibrary]);

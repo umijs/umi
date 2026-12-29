@@ -1,9 +1,9 @@
 import middlewaresPlugin from './middlewares';
 
 test('registers middlewares in a configureServer post hook', () => {
-  const first = jest.fn();
-  const second = jest.fn();
-  const use = jest.fn();
+  const first = vi.fn();
+  const second = vi.fn();
+  const use = vi.fn();
   const plugin = middlewaresPlugin([[first, second]]);
 
   expect(plugin.enforce).toBe('pre');
@@ -21,12 +21,12 @@ test('registers middlewares in a configureServer post hook', () => {
 });
 
 test('resolves compiler middleware factories', () => {
-  const middleware = jest.fn();
+  const middleware = vi.fn();
   const factory = ({ compiler }: { compiler: unknown }) => {
     expect(compiler).toBeUndefined();
     return middleware;
   };
-  const use = jest.fn();
+  const use = vi.fn();
   const plugin = middlewaresPlugin([factory]);
 
   const postHook = (plugin.configureServer as Function)({
@@ -39,20 +39,20 @@ test('resolves compiler middleware factories', () => {
 });
 
 test('restores the original URL while running Umi middlewares', () => {
-  const middleware = jest.fn((req, _res, next) => {
+  const middleware = vi.fn((req, _res, next) => {
     expect(req.url).toBe('/nested/route');
     next();
   });
-  const use = jest.fn();
+  const use = vi.fn();
   const plugin = middlewaresPlugin([middleware]);
   const postHook = (plugin.configureServer as Function)({
     config: { base: '/' },
     middlewares: { use },
   });
   const req = { url: '/nested/route' };
-  const next = jest.fn();
+  const next = vi.fn();
 
-  use.mock.calls[0][0](req, {}, jest.fn());
+  use.mock.calls[0][0](req, {}, vi.fn());
   req.url = '/index.html';
   postHook();
   use.mock.calls[1][0](req, {}, next);
@@ -63,11 +63,11 @@ test('restores the original URL while running Umi middlewares', () => {
 });
 
 test('preserves the base-stripped URL seen after Vite base middleware', () => {
-  const middleware = jest.fn((req, _res, next) => {
+  const middleware = vi.fn((req, _res, next) => {
     expect(req.url).toBe('/nested/route?foo=bar');
     next();
   });
-  const use = jest.fn();
+  const use = vi.fn();
   const plugin = middlewaresPlugin([middleware]);
   const postHook = (plugin.configureServer as Function)({
     config: { base: '/base/' },
@@ -75,10 +75,10 @@ test('preserves the base-stripped URL seen after Vite base middleware', () => {
   });
   const req = { url: '/base/nested/route?foo=bar' };
 
-  use.mock.calls[0][0](req, {}, jest.fn());
+  use.mock.calls[0][0](req, {}, vi.fn());
   req.url = '/index.html';
   postHook();
-  use.mock.calls[1][0](req, {}, jest.fn());
+  use.mock.calls[1][0](req, {}, vi.fn());
 
   expect(middleware).toHaveBeenCalledTimes(1);
 });

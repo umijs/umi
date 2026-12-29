@@ -19,7 +19,7 @@ describe('MFSU asset middleware', () => {
       implementor: webpack,
       tmpBase: output,
       depBuildConfig: null,
-      startBuildWorker: jest.fn(),
+      startBuildWorker: vi.fn(),
     });
     mfsu.publicPath = '/assets/';
     const app = express();

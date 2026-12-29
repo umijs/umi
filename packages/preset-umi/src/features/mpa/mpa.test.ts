@@ -27,13 +27,13 @@ test.each([
         paths: { absPagesPath: pages },
         config: { mpa: { layout } },
         userConfig: { mountElementId: 'reports-root' },
-        describe: jest.fn(),
-        onStart: jest.fn(),
-        modifyAppData: jest.fn(),
-        onGenerateFiles: jest.fn(),
-        writeTmpFile: jest.fn(),
-        modifyEntry: jest.fn(),
-        chainWebpack: jest.fn(),
+        describe: vi.fn(),
+        onStart: vi.fn(),
+        modifyAppData: vi.fn(),
+        onGenerateFiles: vi.fn(),
+        writeTmpFile: vi.fn(),
+        modifyEntry: vi.fn(),
+        chainWebpack: vi.fn(),
       };
       mpa(api as unknown as IApi);
       await api.modifyAppData.mock.calls[0][0](api.appData);
@@ -51,9 +51,9 @@ test.each([
       const App = () => null;
       const Layout = () => null;
       const root = {};
-      const render = jest.fn();
-      const createRoot = jest.fn(() => ({ render }));
-      const getElementById = jest.fn(() => root);
+      const render = vi.fn();
+      const createRoot = vi.fn(() => ({ render }));
+      const getElementById = vi.fn(() => root);
       const modules: Record<string, unknown> = {
         react: React,
         'react-dom': { render },

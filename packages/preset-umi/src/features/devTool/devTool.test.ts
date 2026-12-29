@@ -17,10 +17,8 @@ function createApi(ui: boolean) {
     define: { privateSetting: 'fixture' },
     mfsu: false,
   };
-  const addBeforeMiddlewares = jest.fn<
-    unknown,
-    [() => Promise<RequestHandler[]>]
-  >();
+  const addBeforeMiddlewares =
+    vi.fn<(callback: () => Promise<RequestHandler[]>) => unknown>();
   const api = {
     cwd,
     config,
@@ -102,12 +100,12 @@ function createApi(ui: boolean) {
 }
 
 function request(middleware: RequestHandler, path: string) {
-  const json = jest.fn((value) => JSON.parse(JSON.stringify(value)));
-  const end = jest.fn();
+  const json = vi.fn((value) => JSON.parse(JSON.stringify(value)));
+  const end = vi.fn();
   middleware(
     { path } as Parameters<RequestHandler>[0],
     { json, end } as unknown as Parameters<RequestHandler>[1],
-    jest.fn(),
+    vi.fn(),
   );
   return { json, end };
 }

@@ -17,7 +17,7 @@
     "build": "father build",
     "build:deps": "umi-scripts bundleDeps",
     "dev": "father dev",
-    "test": "umi-scripts jest-turbo"
+    "test": "vitest run --config ../../vitest.config.ts"
   },
   "dependencies": {
     "@umijs/bundler-utils": "workspace:*",

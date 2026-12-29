@@ -7,8 +7,8 @@ test('PluginManager#applyPlugins in async=false mode', async () => {
     validKeys: ['foo'],
   });
 
-  const asyncCall = jest.fn();
-  const syncCall = jest.fn();
+  const asyncCall = vi.fn();
+  const syncCall = vi.fn();
 
   pm.register({
     apply: {
@@ -32,8 +32,8 @@ test('PluginManager#applyPlugins in async=false mode', async () => {
     async: false,
   });
 
-  expect(syncCall).toBeCalled();
-  expect(asyncCall).not.toBeCalled();
+  expect(syncCall).toHaveBeenCalled();
+  expect(asyncCall).not.toHaveBeenCalled();
 });
 
 test('PluginManager#applyPlugins in async=true mode', async () => {
@@ -41,8 +41,8 @@ test('PluginManager#applyPlugins in async=true mode', async () => {
     validKeys: ['foo'],
   });
 
-  const asyncCall = jest.fn();
-  const syncCall = jest.fn();
+  const asyncCall = vi.fn();
+  const syncCall = vi.fn();
 
   pm.register({
     apply: {
@@ -66,6 +66,6 @@ test('PluginManager#applyPlugins in async=true mode', async () => {
     async: true,
   });
 
-  expect(syncCall).toBeCalled();
-  expect(asyncCall).toBeCalled();
+  expect(syncCall).toHaveBeenCalled();
+  expect(asyncCall).toHaveBeenCalled();
 });

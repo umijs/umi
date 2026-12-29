@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @vitest-environment jsdom */
 
 import { createMemoryHistory } from 'history';
 import React from 'react';

@@ -6,7 +6,7 @@ test('test windows', async () => {
     'd\\e\\f',
     'node_modules\\.tmp\\.bundler-vite-entry\\umi.html',
   ];
-  const beforeDelete = jest.fn();
+  const beforeDelete = vi.fn();
   const plugin = deleteOutputFiles(files, beforeDelete) as any;
   const output = {
     'a/b/c': {
@@ -30,7 +30,7 @@ test('test mac', async () => {
     'd/e/f',
     'node_modules/.tmp/.bundler-vite-entry/umi.html',
   ];
-  const beforeDelete = jest.fn();
+  const beforeDelete = vi.fn();
   const plugin = deleteOutputFiles(files, beforeDelete) as any;
   const output = {
     'a/b/c': {

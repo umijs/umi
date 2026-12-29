@@ -1,15 +1,16 @@
 import { portfinder } from '@umijs/utils';
 import { ChildProcess as ChildProcessCtor, fork } from 'child_process';
+import { setImmediate } from 'timers/promises';
 import { dev } from './dev';
 import start from './fork';
 
-jest.mock('@umijs/utils', () => ({
-  logger: { error: jest.fn() },
-  portfinder: { getPort: jest.fn() },
+vi.mock('@umijs/utils', () => ({
+  logger: { error: vi.fn() },
+  portfinder: { getPort: vi.fn() },
 }));
-jest.mock('child_process', () => ({
-  ...jest.requireActual('child_process'),
-  fork: jest.fn(),
+vi.mock(import('child_process'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  fork: vi.fn(),
 }));
 
 type Child = import('child_process').ChildProcess;
@@ -18,8 +19,7 @@ let children: Child[];
 const originalPort = process.env.PORT;
 const signals = ['SIGINT', 'SIGTERM'] as const;
 const originalListeners = signals.map((s) => process.listeners(s));
-const flush = () =>
-  new Promise((r) => jest.requireActual('timers').setImmediate(r));
+const flush = () => setImmediate();
 
 const restart = (child: Child, port?: number) =>
   child.emit('message', { type: 'RESTART', payload: { port } });
@@ -30,16 +30,16 @@ const exit = (child: Child) => {
 
 beforeEach(() => {
   children = [];
-  jest.spyOn(process, 'exit').mockImplementation(() => undefined as never);
-  jest.mocked(fork).mockImplementation(() => {
+  vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+  vi.mocked(fork).mockImplementation(() => {
     const child = new ChildProcessCtor();
     Object.defineProperty(child, 'connected', { value: true });
-    child.send = jest.fn(() => true);
-    jest.spyOn(child, 'kill').mockReturnValue(true);
+    child.send = vi.fn(() => true);
+    vi.spyOn(child, 'kill').mockReturnValue(true);
     children.push(child);
     return child;
   });
-  jest.mocked(portfinder.getPort).mockImplementation((opts, cb) => {
+  vi.mocked(portfinder.getPort).mockImplementation((opts, cb) => {
     cb!(null!, opts.port!);
   });
 });
@@ -52,9 +52,9 @@ afterEach(() => {
       .filter((l) => !originalListeners[i].includes(l))
       .forEach((l) => process.removeListener(s, l)),
   );
-  jest.useRealTimers();
-  jest.restoreAllMocks();
-  jest.clearAllMocks();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
 });
 
 test('waits for the old worker to exit before restarting', async () => {
@@ -106,19 +106,19 @@ test('does not restart once shutdown has started', async () => {
 });
 
 test('force kills a worker that does not exit and keeps the port fallback', async () => {
-  jest.useFakeTimers({ doNotFake: ['setImmediate'] });
-  jest.mocked(portfinder.getPort).mockImplementation((_opts, cb) => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  vi.mocked(portfinder.getPort).mockImplementation((_opts, cb) => {
     cb!(null!, 8001);
   });
   const { child } = start({ scriptPath: 'dev.js' });
   restart(child, 8000);
-  jest.advanceTimersByTime(5000);
+  vi.advanceTimersByTime(5000);
   expect(child.kill).toHaveBeenLastCalledWith('SIGKILL');
 
   exit(child);
   for (let i = 0; i < 25; i++) {
     await flush();
-    jest.advanceTimersByTime(100);
+    vi.advanceTimersByTime(100);
   }
   expect(portfinder.getPort).toHaveBeenCalledTimes(21);
   expect(process.env.PORT).toBe('8000');

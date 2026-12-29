@@ -1,4 +1,4 @@
-import { expect, jest, test } from '@jest/globals';
+import { mockRequire } from '../../../../../test/lib/mockRequire';
 import recommended, {
   jest as jestRules,
   typescript as typescriptRules,
@@ -77,18 +77,20 @@ test('retains Umi policy where native TypeScript rule defaults differ', () => {
 });
 
 test('can load without executing the ESLint setup or Babel parser', () => {
-  const unexpectedLoad = jest.fn(() => {
+  const unexpectedLoad = vi.fn(() => {
     throw new Error('The native preset must not load ESLint runtime modules');
   });
-  jest.doMock('../eslint/setup', unexpectedLoad);
-  jest.doMock('@babel/eslint-parser', unexpectedLoad);
+  mockRequire({
+    '../eslint/setup': unexpectedLoad,
+    '@babel/eslint-parser': unexpectedLoad,
+  });
+  const id = require.resolve('./index');
+  const previous = require.cache[id];
+  delete require.cache[id];
   try {
-    jest.isolateModules(() => {
-      expect(Array.isArray(require('./index'))).toBe(true);
-    });
+    expect(Array.isArray(require('./index'))).toBe(true);
     expect(unexpectedLoad).not.toHaveBeenCalled();
   } finally {
-    jest.dontMock('../eslint/setup');
-    jest.dontMock('@babel/eslint-parser');
+    require.cache[id] = previous;
   }
 });

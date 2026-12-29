@@ -1,29 +1,33 @@
-test('does not load Vite-only plugins while registering the feature', () => {
-  const loadedModules: string[] = [];
-  const vue = jest.fn(() => ({ name: 'vite:vue' }));
-  const vueJsx = jest.fn(() => ({ name: 'vite:vue-jsx' }));
+import type { IApi } from 'umi';
 
-  jest.doMock('../../../compiled/@vitejs/plugin-vue/index.js', () => {
+test('does not load Vite-only plugins while registering the feature', async () => {
+  const loadedModules: string[] = [];
+  const vue = vi.fn(() => ({ name: 'vite:vue' }));
+  const vueJsx = vi.fn(() => ({ name: 'vite:vue-jsx' }));
+
+  vi.doMock('../../../compiled/@vitejs/plugin-vue/index.js', () => {
     loadedModules.push('vue');
     return { __esModule: true, default: vue };
   });
-  jest.doMock('@vitejs/plugin-vue-jsx', () => {
+  vi.doMock('@vitejs/plugin-vue-jsx', () => {
     loadedModules.push('vue-jsx');
     return { __esModule: true, default: vueJsx };
   });
 
+  const { default: viteFeature } = await vi.importActual<
+    typeof import('./vite')
+  >('./vite');
   let modifyViteConfig: Function | undefined;
-  jest.isolateModules(() => {
-    const viteFeature = require('./vite').default;
-    viteFeature({
-      config: { vue: {} },
-      describe: jest.fn(),
-      modifyViteConfig(fn: Function) {
-        modifyViteConfig = fn;
-      },
-    });
-  });
+  const api: Partial<IApi> = {
+    config: { vue: {} },
+    describe: vi.fn(),
+    modifyViteConfig(fn) {
+      if (typeof fn === 'function') modifyViteConfig = fn;
+    },
+  };
+  viteFeature(api as IApi);
 
+  await vi.dynamicImportSettled();
   expect(loadedModules).toEqual([]);
   expect(modifyViteConfig).toEqual(expect.any(Function));
 });

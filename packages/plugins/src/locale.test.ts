@@ -1,4 +1,4 @@
-/** @jest-environment jsdom */
+/** @vitest-environment jsdom */
 import { Mustache } from '@umijs/utils';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -67,7 +67,7 @@ test('switches languages in both directions without using localStorage', () => {
   localStorage.setItem('umi_locale', 'previous');
   const { setLocale, getLocale, getIntl, event, LANG_CHANGE_EVENT } =
     loadLocale(false);
-  const onChange = jest.fn();
+  const onChange = vi.fn();
   event.on(LANG_CHANGE_EVENT, onChange);
   expect(getLocale()).toBe('en-US');
   setLocale('fr-FR', false);
@@ -95,7 +95,7 @@ test.each(['-', '_'])(
       loadLocale(false, separator);
     const active = `fr${separator}FR`;
     setLocale(active, false);
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     event.on(LANG_CHANGE_EVENT, onChange);
 
     addLocale(`en${separator}US`, { greeting: 'Hello' });
