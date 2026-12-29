@@ -32,7 +32,7 @@ test('resolves an installed DevTool asset', () => {
   });
 });
 
-test.each(['', 'routes/settings'])('uses the index for %p', (path) => {
+test.each(['', 'routes/settings'])('uses the index for %j', (path) => {
   expect(resolveDevToolFile(root, path)).toEqual({
     path: 'index.html',
     root,

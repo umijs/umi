@@ -7,7 +7,9 @@ const root = !relative(__dirname, process.cwd());
 export default defineConfig({
   test: {
     globals: true,
-    pool: 'threads',
+    // Windows runners exited without a summary after the native SWC suite.
+    // Keep native bindings in separate processes there.
+    pool: process.platform === 'win32' ? 'forks' : 'threads',
     isolate: true,
     include: [root ? 'packages/*/src/**/*.test.ts' : 'src/**/*.test.ts'],
     exclude: [...configDefaults.exclude, '**/compiled/**', '**/fixtures/**'],

@@ -121,7 +121,7 @@ test.each(
     'C:\\app\\node_modules\\babel-plugin-react-compiler\\dist\\index.js',
     dirname(require.resolve('babel-plugin-react-compiler/package.json')),
   ].map((compiler) => [compiler]),
-)('moves only React Compiler before Fast Refresh: %p', async (compiler) => {
+)('moves only React Compiler before Fast Refresh: %j', async (compiler) => {
   const guardian = defaultRenameVisitor();
   const { plugins } = await getBabelOptions({
     beforeBabelPlugins: [customBeforePlugin, compiler, guardian],
