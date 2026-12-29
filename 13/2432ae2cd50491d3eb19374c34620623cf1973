@@ -1,0 +1,264 @@
+packages/zod2ts/package.json
+  s_2faa885762d454::t_79c7841ec6a742 22
+packages/umi/package.json
+  s_2faa885762d454::t_79c7841ec6a742 38
+packages/bundler-utoopack/src/client.test.ts
+  s_2faa885762d454::t_e45be2d7e4aff2 32-38
+  s_2faa885762d454::t_eb2c977040e2f9 12-13,64-65,69,74,86,95,97,102,112,114,124,127,136,143,151,162,177,186
+packages/create-umi/src/index.test.ts
+  s_2faa885762d454::t_997e0b3745ca58 15-16
+packages/mfsu/src/babelPlugins/awaitImport/awaitImport.test.ts
+  s_2faa885762d454::t_292459d9ea9778 53
+packages/mfsu/src/babelPlugins/awaitImport/checkMatch.test.ts
+  s_2faa885762d454::t_292459d9ea9778 109
+packages/preset-umi/src/features/monorepo/redirect.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 87,89-90
+package.json
+  s_2faa885762d454::t_2de3fa1e6194f5 14
+  s_2faa885762d454::t_a690b9d9c4366c 21,44,109,137-138
+  s_2faa885762d454::t_f10c67c544ff70 35,45
+  s_2faa885762d454::t_4aed0a82a1fb64 99
+packages/mfsu/src/mfsu/middlewares.test.ts
+  s_2faa885762d454::t_292459d9ea9778 22
+packages/bundler-vite/src/plugins/deleteOutputFiles.test.ts
+  s_2faa885762d454::t_eb2c977040e2f9 9,33
+packages/bundler-webpack/package.json
+  s_2faa885762d454::t_79c7841ec6a742 29
+packages/core/package.json
+  s_2faa885762d454::t_79c7841ec6a742 22
+turbo.json
+  s_2faa885762d454::t_4aed0a82a1fb64 16,22-24
+packages/renderer-react/package.json
+  s_2faa885762d454::t_79c7841ec6a742 23
+packages/renderer-react/src/link.ref.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 1,9,28-29,45
+  s_2faa885762d454::t_fc099a94c9a587 10-11,13
+scripts/checkPackageFiles.ts
+  s_2faa885762d454::t_4aed0a82a1fb64 52
+packages/create-umi/package.json
+  s_2faa885762d454::t_79c7841ec6a742 26
+packages/preset-umi/src/features/icons/extract.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 42
+packages/preset-vue/src/features/vite/vite.test.ts
+  s_2faa885762d454::t_f78c9b55150e85 21,24-27
+  s_2faa885762d454::t_9959b2944fc40f 1-2,17-19,28
+  s_2faa885762d454::t_83bb722d0d04c7 3,5-6,8,12,22-23,30
+packages/utils/package.json
+  s_2faa885762d454::t_79c7841ec6a742 22
+packages/plugins/src/utils/modelUtils.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 194
+packages/umi/src/client/plugin.test.ts
+  s_2faa885762d454::t_292459d9ea9778 10-11,35-36,44-45,69-70
+packages/bundler-webpack/src/config/forkTSCheckerPlugin.test.ts
+  s_2faa885762d454::t_b1faa5ca9c7adf 13,31
+  s_2faa885762d454::t_83bb722d0d04c7 2,7,11-12,14-20,23-24,28-30,32-42,44-49
+packages/bundler-utoopack/src/analyze.test.ts
+  s_2faa885762d454::t_eb2c977040e2f9 1-2,23-24,33-36,170
+  s_2faa885762d454::t_e45be2d7e4aff2 40,44-45,51-55,93
+packages/renderer-react/src/browser.clientLoader.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 1
+packages/ast/package.json
+  s_2faa885762d454::t_79c7841ec6a742 22
+packages/bundler-utoopack/package.json
+  s_2faa885762d454::t_79c7841ec6a742 20
+packages/babel-preset-umi/package.json
+  s_2faa885762d454::t_79c7841ec6a742 22
+packages/utils/src/installDeps.test.ts
+  s_2faa885762d454::t_292459d9ea9778 7,12-13,16-17,22
+packages/preset-umi/src/features/mpa/mpa.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 30-36,54-56
+packages/plugins/src/model.multi-provider.test.ts
+  s_2faa885762d454::t_fc099a94c9a587 4,77
+packages/bundler-vite/src/server/plugins/middlewares.test.ts
+  s_2faa885762d454::t_eb2c977040e2f9 4-6,24,29,42,46,53,55,66,70,78,81
+test/lib/mockRequire.ts
+  s_2faa885762d454::t_e45be2d7e4aff2 1-11,15-20
+  s_2faa885762d454::t_4cf5e4cff31c93 12-14
+packages/preset-umi/src/features/utoopack/utoopack.test.ts
+  s_2faa885762d454::t_fc099a94c9a587 7-8,37-39
+  s_2faa885762d454::t_7e7cf6291722e4 90
+  s_2faa885762d454::t_bac5ba4aadfa79 13-15,21-22,51,65-73,82-84,94,177-178,181,185-186,310,329
+packages/plugins/src/antd.test.ts
+  s_2faa885762d454::t_fc099a94c9a587 13-15,25-37,59,65,165,225
+packages/plugins/src/request.test.ts
+  s_2faa885762d454::t_7e7cf6291722e4 2
+  s_2faa885762d454::t_bac5ba4aadfa79 7,10-12
+packages/bundler-esbuild/package.json
+  s_2faa885762d454::t_79c7841ec6a742 25
+packages/mfsu/package.json
+  s_2faa885762d454::t_79c7841ec6a742 24
+packages/preset-umi/src/commands/generators/component.test.ts
+  s_2faa885762d454::t_fc099a94c9a587 5-8
+  s_2faa885762d454::t_bac5ba4aadfa79 11
+packages/renderer-react/src/browser.serverLoader.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 1,263,375,485,497
+  s_2faa885762d454::t_fc099a94c9a587 7,503
+codemod/package.json
+  s_2faa885762d454::t_4aed0a82a1fb64 22
+packages/preset-vue/package.json
+  s_2faa885762d454::t_79c7841ec6a742 24
+packages/preset-umi/src/commands/dev/createRouteMiddleware.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 16,19,45-46,54
+packages/preset-umi/src/commands/preview.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 34,44-46
+packages/preset-umi/src/commands/generators/utils.test.ts
+  s_2faa885762d454::t_7e7cf6291722e4 1
+  s_2faa885762d454::t_bac5ba4aadfa79 13,23
+  s_2faa885762d454::t_fc099a94c9a587 8-9
+packages/preset-umi/package.json
+  s_2faa885762d454::t_79c7841ec6a742 26
+packages/preset-umi/src/commands/generators/page.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 11,225,260,294,311
+  s_2faa885762d454::t_fc099a94c9a587 5-8
+packages/bundler-vite/src/config/transformer/target.test.ts
+  s_2faa885762d454::t_eb2c977040e2f9 3
+packages/mfsu/src/mfsu/mfsu.test.ts
+  s_2faa885762d454::t_123737504de596 42,55
+  s_2faa885762d454::t_f10c67c544ff70 2-3
+test/setup.ts
+  s_2faa885762d454::t_4aed0a82a1fb64 1-2
+  s_2faa885762d454::t_08758c85cfd555 4-6
+  s_2faa885762d454::t_63ac69a03aec32 3
+packages/preset-umi/src/commands/lint.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 10
+  s_2faa885762d454::t_fc099a94c9a587 1,4-5,11-14,95
+packages/core/src/service/service.test.ts
+  s_2faa885762d454::t_292459d9ea9778 67
+packages/mfsu/src/dep/dep.test.ts
+  s_2faa885762d454::t_292459d9ea9778 100
+scripts/.internal/constants.ts
+  s_2faa885762d454::t_4aed0a82a1fb64 15
+packages/bundler-vite/package.json
+  s_2faa885762d454::t_79c7841ec6a742 26
+packages/plugins/src/unocss.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 33,52
+packages/renderer-react/src/routes.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 1
+packages/renderer-react/src/link.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 1,32,109,112,122,149,161,173,181,232,258-259
+packages/lint/src/config/utlint/index.test.ts
+  s_2faa885762d454::t_3849592694fec0 87-89,91,94
+  s_2faa885762d454::t_83bb722d0d04c7 1,80,83-86
+packages/bundler-utoopack/src/config.test.ts
+  s_2faa885762d454::t_eb2c977040e2f9 1-2,23-24
+  s_2faa885762d454::t_e45be2d7e4aff2 39,55
+packages/lint/package.json
+  s_2faa885762d454::t_79c7841ec6a742 23
+packages/babel-preset-umi/src/index.test.ts
+  s_2faa885762d454::t_292459d9ea9778 139
+packages/preset-umi/src/features/codeSplitting/codeSplitting.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 36,38
+packages/server/src/ssr.test.ts
+  s_2faa885762d454::t_292459d9ea9778 15,19,37,76
+packages/bundler-utoopack/src/dev.test.ts
+  s_2faa885762d454::t_eb2c977040e2f9 1-2,25-26,35-36,193,206,310,386,433,498
+  s_2faa885762d454::t_e45be2d7e4aff2 39,45-46,49,59
+packages/preset-umi/src/features/devTool/devTool.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 103-104,108
+  s_2faa885762d454::t_7e7cf6291722e4 20-21
+packages/server/package.json
+  s_2faa885762d454::t_79c7841ec6a742 22
+packages/preset-umi/src/features/transform/babelPlugin.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 40,51,62,94
+packages/lint/src/config/eslint/setup.test.ts
+  s_2faa885762d454::t_83bb722d0d04c7 1-2,10,18-20
+packages/plugins/package.json
+  s_2faa885762d454::t_79c7841ec6a742 24
+packages/plugins/src/utils/localeUtils.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 32
+packages/umi/src/cli/fork.test.ts
+  s_2faa885762d454::t_097dae9c24f2b8 3,11-12,22,109
+  s_2faa885762d454::t_292459d9ea9778 7-9,13,33-34,37-38,42,55-57,110,115,121
+packages/preset-umi/src/features/exportStatic/exportStatic.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 13-18
+packages/preset-umi/src/commands/generators/jest.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 24,35-36
+  s_2faa885762d454::t_7e7cf6291722e4 19-21
+packages/plugin-docs/package.json
+  s_2faa885762d454::t_79c7841ec6a742 28
+packages/bundler-vite/src/config/transformer/react.test.ts
+  s_2faa885762d454::t_eb2c977040e2f9 3
+packages/core/src/service/telemetry.test.ts
+  s_2faa885762d454::t_292459d9ea9778 1,6,9,28,35,38-39,42-43,47,55,63,73
+packages/preset-umi/src/features/overrides/overrides.test.ts
+  s_2faa885762d454::t_88f7a7824e9507 7-8
+  s_2faa885762d454::t_bac5ba4aadfa79 9,17-18,26-29
+vitest.config.ts
+  s_2faa885762d454::t_123737504de596 28
+  s_2faa885762d454::t_ef92e1fa83aa2c 10-11
+  s_2faa885762d454::t_4aed0a82a1fb64 1-9,12-27,29-37
+packages/preset-umi/src/features/tmpFiles/history.test.ts
+  s_2faa885762d454::t_bac5ba4aadfa79 1,57-59,128
+packages/plugins/src/dva.test.ts
+  s_2faa885762d454::t_ed15b52f88ee92 85,116
+packages/plugins/src/locale.test.ts
+  s_2faa885762d454::t_faa80b8b34ea3f 1,70,98
+packages/plugins/src/mf.test.ts
+  s_2faa885762d454::t_89360f5a8c1f7a 182,201-204
+packages/plugins/src/model.test.ts
+  s_2faa885762d454::t_277a1733d9876b 1,25,88,123,212
+pnpm-lock.yaml
+  s_b85be53922f31d::t_3f7c680ab4212d 93-95,123-125,207-212,12311-12315,18698-18701,19635-19641,19700-19703,22929-23012,25220-25232,26526-26530,30903-30908,31101-31105,34325-34328,34392-34399,34417-34423,35628-35631,36958-36965,36987-36992,39285-39289,39941-39944,51552-51555,51995-51998,52054-52057,53404-53407,53411-53415,53432-53436,55156-55223,55864-55872
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "132432ae2cd50491d3eb19374c34620623cf1973",
+  "prompts": {},
+  "sessions": {
+    "s_2faa885762d454": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c115-5b78-72a1-a792-20ae1d063598",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <zoomdong@U-0K627Y2C-2335.local>"
+    },
+    "s_b85be53922f31d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29d9d-ef9f-7442-8067-afdd8033108f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <zoomdong@U-0K627Y2C-2335.local>"
+    }
+  },
+  "trace_turns": {
+    "t_08758c85cfd555": 3,
+    "t_097dae9c24f2b8": 3,
+    "t_123737504de596": 4,
+    "t_261e0b40975bec": 4,
+    "t_27d6307970f696": 2,
+    "t_292459d9ea9778": 2,
+    "t_2a9cb6985a7ff7": 1,
+    "t_2de3fa1e6194f5": 4,
+    "t_302732a6112907": 1,
+    "t_37ce0899f19cfe": 1,
+    "t_3849592694fec0": 1,
+    "t_4aed0a82a1fb64": 4,
+    "t_4cf5e4cff31c93": 1,
+    "t_54004f63022b62": 1,
+    "t_63ac69a03aec32": 2,
+    "t_79c7841ec6a742": 4,
+    "t_7e46c814d03234": 4,
+    "t_7e7cf6291722e4": 1,
+    "t_83bb722d0d04c7": 1,
+    "t_87d7f1cb948c1a": 4,
+    "t_88f7a7824e9507": 1,
+    "t_9649b92ab23925": 4,
+    "t_9959b2944fc40f": 1,
+    "t_997e0b3745ca58": 4,
+    "t_a690b9d9c4366c": 1,
+    "t_b1faa5ca9c7adf": 1,
+    "t_b62fd934a0ad3e": 3,
+    "t_b79e37d144bf8f": 5,
+    "t_bac5ba4aadfa79": 1,
+    "t_d04441dca761ee": 3,
+    "t_e45be2d7e4aff2": 1,
+    "t_eb2c977040e2f9": 1,
+    "t_ef92e1fa83aa2c": 4,
+    "t_f10c67c544ff70": 4,
+    "t_f78c9b55150e85": 1,
+    "t_fc099a94c9a587": 1
+  }
+}

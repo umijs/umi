@@ -1,0 +1,70 @@
+packages/create-umi/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+lerna.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 2
+packages/ast/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/renderer-vue/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/umi/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/mfsu/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/server/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/renderer-react/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/bundler-vite/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/utils/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/plugin-run/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/zod2ts/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/max/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/testing/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/babel-preset-umi/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/bundler-esbuild/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/bundler-utoopack/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/bundler-webpack/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/bundler-utils/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/plugins/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/preset-umi/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/plugin-docs/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/lint/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/preset-vue/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+packages/core/package.json
+  s_5ae01e2317cd62::t_c47d52b2d3e83c 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "0c2c0f765dfa86df1b6beaab3a08f0e2a27d9068",
+  "prompts": {},
+  "sessions": {
+    "s_5ae01e2317cd62": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2acf9-0e21-7aa3-acf1-3bfd3f781930",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_c47d52b2d3e83c": 1
+  }
+}

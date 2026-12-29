@@ -1,0 +1,19 @@
+packages/bundler-utoopack/package.json
+  s_6635f45c069fb9::t_1750a1ce7e8474 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "b5b964951d386643b14c59d4f61c6f3f2c5d39e5",
+  "prompts": {},
+  "sessions": {
+    "s_6635f45c069fb9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297cd-fa1b-72e3-87cd-7cad97726cf2",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}

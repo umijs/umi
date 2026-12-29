@@ -1,0 +1,27 @@
+packages/renderer-react/src/link.tsx
+  s_3457b1027b121c::t_7250eb8dd4ea83 58-67
+packages/renderer-react/src/link.ref.test.ts
+  s_3457b1027b121c::t_32737bd6b926b6 33-37,48-49
+  s_3457b1027b121c::t_5eca26a3bb66ab 1-32,38-47,50-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "4cbc8870f8a4c4b53d12b79ca6ece5149b0ae868",
+  "prompts": {},
+  "sessions": {
+    "s_3457b1027b121c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bfbf-c3a3-7130-a32b-b002a9dc6868",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <zoomdong@U-0K627Y2C-2335.local>"
+    }
+  },
+  "trace_turns": {
+    "t_32737bd6b926b6": 1,
+    "t_5eca26a3bb66ab": 1,
+    "t_7250eb8dd4ea83": 1
+  }
+}
