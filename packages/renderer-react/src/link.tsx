@@ -10,19 +10,6 @@ import { useAppData } from './appContext';
 import { keepPathLocal } from './keepPathLocal';
 import { useIntersectionObserver } from './useIntersectionObserver';
 
-function useForwardedRef<T>(ref?: React.ForwardedRef<T>) {
-  const innerRef = React.useRef<T>(null);
-  React.useEffect(() => {
-    if (!ref) return;
-    if (typeof ref === 'function') {
-      ref(innerRef.current);
-    } else {
-      ref.current = innerRef.current;
-    }
-  });
-  return innerRef;
-}
-
 export const LinkWithPrefetch = React.forwardRef(
   (
     props: PropsWithChildren<
@@ -63,7 +50,26 @@ export const LinkWithPrefetch = React.forwardRef(
         ? createPath(props.to)
         : undefined;
     const lastRenderTarget = React.useRef<string | null>(null);
-    const ref = useForwardedRef(forwardedRef);
+    const ref = React.useRef<HTMLAnchorElement | null>(null);
+    const setRef = React.useCallback(
+      (node: HTMLAnchorElement | null) => {
+        ref.current = node;
+        if (typeof forwardedRef === 'function') {
+          // React 19 skips ref(null) when the callback returns a cleanup.
+          const cleanup: unknown = forwardedRef(node);
+          if (typeof cleanup === 'function') {
+            return () => {
+              ref.current = null;
+              cleanup();
+            };
+          }
+        } else if (forwardedRef) {
+          forwardedRef.current = node;
+        }
+      },
+      [forwardedRef],
+    );
+
     // prefetch intent
     const intentTimer = React.useRef<ReturnType<typeof setTimeout> | null>(
       null,
@@ -94,7 +100,7 @@ export const LinkWithPrefetch = React.forwardRef(
 
     // prefetch viewport
     useIntersectionObserver(
-      ref as React.RefObject<HTMLAnchorElement>,
+      ref,
       (entry) => {
         if (entry?.isIntersecting && to) {
           appData.preloadRoute?.(to);
@@ -111,7 +117,7 @@ export const LinkWithPrefetch = React.forwardRef(
     const link = (
       <Link
         {...linkProps}
-        ref={ref as React.RefObject<HTMLAnchorElement>}
+        ref={setRef}
         onMouseEnter={(event) => {
           handleMouseEnter();
           linkProps.onMouseEnter?.(event);

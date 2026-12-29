@@ -224,3 +224,61 @@ test('prefetches the current render destination once, including search and hash'
     root.unmount();
   }
 });
+
+test('exposes the anchor during layout and clears its ref on unmount', () => {
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  const ref = React.createRef<HTMLAnchorElement>();
+  const onLayout = jest.fn();
+  function Parent() {
+    React.useLayoutEffect(() => {
+      onLayout(ref.current);
+    }, []);
+    return React.createElement(LinkWithPrefetch, { to: '/orders', ref });
+  }
+
+  try {
+    flushSync(() => {
+      root.render(
+        React.createElement(MemoryRouter, null, React.createElement(Parent)),
+      );
+    });
+    const anchor = container.querySelector('a')!;
+    expect(anchor).not.toBeNull();
+    expect(onLayout).toHaveBeenCalledWith(anchor);
+  } finally {
+    root.unmount();
+  }
+  expect(ref.current).toBeNull();
+});
+
+test('only notifies callback refs when attached or detached', () => {
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  const first = jest.fn();
+  const second = jest.fn();
+
+  function render(ref: React.RefCallback<HTMLAnchorElement>, to: string) {
+    flushSync(() => {
+      root.render(
+        React.createElement(
+          MemoryRouter,
+          null,
+          React.createElement(LinkWithPrefetch, { to, ref }),
+        ),
+      );
+    });
+  }
+
+  try {
+    render(first, '/orders');
+    const anchor = container.querySelector('a')!;
+    render(first, '/cart');
+    render(second, '/cart');
+    expect(first.mock.calls).toEqual([[anchor], [null]]);
+    expect(second).toHaveBeenCalledWith(anchor);
+  } finally {
+    root.unmount();
+  }
+  expect(second).toHaveBeenLastCalledWith(null);
+});
