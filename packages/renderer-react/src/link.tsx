@@ -55,9 +55,17 @@ export const LinkWithPrefetch = React.forwardRef(
       (node: HTMLAnchorElement | null) => {
         ref.current = node;
         if (typeof forwardedRef === 'function') {
-          return forwardedRef(node);
+          // React 19 skips ref(null) when the callback returns a cleanup.
+          const cleanup: unknown = forwardedRef(node);
+          if (typeof cleanup === 'function') {
+            return () => {
+              ref.current = null;
+              cleanup();
+            };
+          }
+        } else if (forwardedRef) {
+          forwardedRef.current = node;
         }
-        if (forwardedRef) forwardedRef.current = node;
       },
       [forwardedRef],
     );
