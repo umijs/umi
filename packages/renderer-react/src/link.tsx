@@ -43,12 +43,18 @@ export const LinkWithPrefetch = React.forwardRef(
     const appData = useAppData();
     const location = React.useContext(UNSAFE_LocationContext)?.location;
     const navigation = React.useContext(UNSAFE_NavigationContext);
-    const to =
+    const target =
       typeof props.to === 'string'
         ? props.to
         : props.to?.pathname
         ? createPath(props.to)
         : undefined;
+    // Route matching strips the basename from history paths, not link props.
+    const basename = navigation?.basename;
+    const to =
+      basename && basename !== '/' && target?.startsWith('/')
+        ? basename.replace(/\/$/, '') + target
+        : target;
     const lastRenderTarget = React.useRef<string | null>(null);
     const ref = React.useRef<HTMLAnchorElement | null>(null);
     const setRef = React.useCallback(

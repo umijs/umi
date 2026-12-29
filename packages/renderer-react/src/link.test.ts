@@ -175,7 +175,7 @@ test.each([
   },
 );
 
-test('prefetches the current render destination once, including search and hash', () => {
+test.each(['/', '/console'])('prefetches once under %s', (basename) => {
   const container = document.createElement('div');
   const root = createRoot(container);
   const preloadRoute = jest.fn();
@@ -199,7 +199,7 @@ test('prefetches the current render destination once, including search and hash'
           { value: app },
           React.createElement(
             MemoryRouter,
-            null,
+            { basename, initialEntries: [basename] },
             React.createElement(
               LinkWithPrefetch,
               { to, prefetch: 'render' },
@@ -219,6 +219,9 @@ test('prefetches the current render destination once, including search and hash'
     const second = render({ ...to, search: '?page=2' });
     render('/report?page=2#details');
     const third = render('/orders');
+    expect(first).toBe(
+      (basename === '/' ? '' : basename) + '/report?page=1#details',
+    );
     expect(preloadRoute.mock.calls).toEqual([[first], [second], [third]]);
   } finally {
     root.unmount();
