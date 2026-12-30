@@ -26,8 +26,8 @@ export function registerMfRemote (opts: MFModuleRegisterRequest) {
 
 export async function safeMfImport(moduleSpecifier: any, fallback: any) {
   try {
-    const i = moduleSpecifier.indexOf('/');
-    if (i < 0) {
+    const firstSlash = moduleSpecifier.indexOf('/');
+    if (firstSlash < 0) {
       console.error(
         `safeMfImport: bad Module Name ${moduleSpecifier}, should match pattern 'remote/moduleName'`,
         moduleSpecifier,
@@ -36,6 +36,14 @@ export async function safeMfImport(moduleSpecifier: any, fallback: any) {
       return fallback;
     }
 
+    // Prefer the longest registered alias, leaving nested module paths intact.
+    let i = moduleSpecifier.lastIndexOf('/');
+    while (
+      i > firstSlash &&
+      !Object.prototype.hasOwnProperty.call(remotes, moduleSpecifier.slice(0, i))
+    ) {
+      i = moduleSpecifier.lastIndexOf('/', i - 1);
+    }
     const aliasName = moduleSpecifier.slice(0, i);
     const module = moduleSpecifier.slice(i + 1);
     const entry = remotes[aliasName]?.entry;
