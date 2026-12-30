@@ -1,5 +1,6 @@
 import { existsSync } from 'fs';
 import { join } from 'path';
+import { Config } from '../config/config';
 import { Env } from '../types';
 import { Service } from './service';
 
@@ -35,6 +36,43 @@ test('config normal', async () => {
       },
     },
   });
+});
+
+test('startup reads config once and later resolutions pick up edits', async () => {
+  const service = buildService({ name: 'umi-env' });
+  const read = jest
+    .spyOn(Config.prototype, 'getUserConfig')
+    .mockReturnValueOnce({ config: { foo: 1 }, files: ['.umirc.ts', 'foo.ts'] })
+    .mockReturnValue({ config: { foo: 2 }, files: ['.umirc.ts', 'bar.ts'] });
+  try {
+    await service.run({ name: 'userConfig' });
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(service.config.foo).toBe(1);
+    expect(service.configManager!.files).toEqual(['.umirc.ts', 'foo.ts']);
+
+    await service.resolveConfig();
+    expect(service.config.foo).toBe(2);
+    expect(service.configManager!.files).toEqual(['.umirc.ts', 'bar.ts']);
+  } finally {
+    read.mockRestore();
+  }
+});
+
+test('loose commands reuse the initial config without validating it', async () => {
+  const service = buildService({ name: 'umi-env' });
+  const read = jest.spyOn(Config.prototype, 'getUserConfig').mockReturnValue({
+    config: { unknown: true },
+    files: [],
+  });
+  try {
+    await expect(
+      service.run({ name: 'generate', args: { _: ['missing'] } }),
+    ).rejects.toThrow('Generator missing not found');
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(service.config.unknown).toBe(true);
+  } finally {
+    read.mockRestore();
+  }
 });
 
 test('config umi-env', async () => {
