@@ -9,6 +9,10 @@ interface FileItem {
 export const readDirFiles = (opts: { dir: string; exclude?: RegExp[] }) => {
   const { dir, exclude = [] } = opts;
   const list: FileItem[] = [];
+  // Global and sticky patterns retain a cursor. Keep it local to this scan.
+  const patterns = exclude.map((reg) =>
+    reg.global || reg.sticky ? new RegExp(reg) : reg,
+  );
 
   const recursiveReadFiles = (p: string) => {
     if (!existsSync(p)) {
@@ -33,7 +37,10 @@ export const readDirFiles = (opts: { dir: string; exclude?: RegExp[] }) => {
         return absolutePath;
       })
       .filter((file) => {
-        const isExclude = exclude.some((reg) => reg.test(file));
+        const isExclude = patterns.some((reg) => {
+          if (reg.global || reg.sticky) reg.lastIndex = 0;
+          return reg.test(file);
+        });
         return !isExclude;
       });
     files.forEach((file) => {
