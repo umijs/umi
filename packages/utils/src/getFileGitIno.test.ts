@@ -1,19 +1,20 @@
 import childProcess, { execFileSync } from 'child_process';
 import { existsSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'fs';
-import { devNull, tmpdir } from 'os';
+import { tmpdir } from 'os';
 import { join } from 'path';
 import { getFileCreateInfo, getFileLastModifyInfo } from './getFileGitIno';
 
 const createGitRepo = (cwd: string) => {
   const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')),
+    Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)),
   );
+  env.GIT_CONFIG_GLOBAL = join(cwd, 'empty.gitconfig');
+  env.GIT_CONFIG_NOSYSTEM = '1';
+  writeFileSync(env.GIT_CONFIG_GLOBAL, '');
+  jest.replaceProperty(process, 'env', env);
+
   const git = (...args: string[]) =>
-    execFileSync('git', args, {
-      cwd,
-      env: { ...env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' },
-      stdio: 'ignore',
-    });
+    execFileSync('git', args, { cwd, env, stdio: 'pipe' });
 
   const commit = (
     name: string,
