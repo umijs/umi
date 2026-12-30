@@ -173,6 +173,96 @@ test('mf plugin add remotes with entries for different env and runtimeEntryPath'
     }),
   );
 });
+
+test('mf plugin add remotes with runtime variable in entry', async () => {
+  const { ModuleFederationPlugin } = await executePlugin({
+    remotes: [
+      {
+        name: 'foo',
+        aliasName: 'bar',
+        entry: 'window.mfRemoteUrl',
+      },
+    ],
+  });
+
+  expect(ModuleFederationPlugin).toBeCalledWith(
+    expect.objectContaining({
+      remotes: {
+        bar: `promise new Promise(resolve => {
+
+  const script = document.createElement('script');
+  script.src = window.mfRemoteUrl;
+  script.onload = () => {
+    // the injected script has loaded and is available on window
+    // we can now resolve this Promise
+    const proxy = {
+      get: (request) => window.foo.get(request),
+      init: (arg) => {
+        try {
+          return window.foo.init(arg);
+        } catch(e) {
+          console.log('remote container already initialized');
+        }
+      }
+    }
+    resolve(proxy);
+  }
+  // inject this script with the src set to the versioned remoteEntry.js
+  document.head.appendChild(script);
+})
+`,
+      },
+    }),
+  );
+});
+
+test('mf plugin add remotes with runtime variable in entries', async () => {
+  const { ModuleFederationPlugin } = await executePlugin({
+    remotes: [
+      {
+        name: 'remoteCounter',
+        keyResolver: `(() => 'DEV')()`,
+        entries: {
+          DEV: 'window.mfRemoteUrl',
+          PROD: 'https://production.com/remote.js',
+        },
+      },
+    ],
+  });
+
+  expect(ModuleFederationPlugin).toBeCalledWith(
+    expect.objectContaining({
+      remotes: {
+        remoteCounter: `promise new Promise(resolve => {
+  const entries = {get "DEV"(){return window.mfRemoteUrl},"PROD":"https://production.com/remote.js"};
+  const key = (() => 'DEV')();
+
+  const remoteUrlWithVersion = entries[key];
+  const script = document.createElement('script');
+  script.src = remoteUrlWithVersion;
+  script.onload = () => {
+    // the injected script has loaded and is available on window
+    // we can now resolve this Promise
+    const proxy = {
+      get: (request) => window.remoteCounter.get(request),
+      init: (arg) => {
+        try {
+          return window.remoteCounter.init(arg);
+        } catch(e) {
+          console.log('remote container already initialized');
+        }
+      }
+    }
+    resolve(proxy);
+  }
+  // inject this script with the src set to the versioned remoteEntry.js
+  document.head.appendChild(script);
+})
+`,
+      },
+    }),
+  );
+});
 async function executePlugin(mfConfig: any) {
   const webpackConfig = {
     entry: {},
