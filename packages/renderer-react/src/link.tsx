@@ -1,4 +1,4 @@
-import { createPath, type History } from 'history';
+import { createPath, type History, parsePath } from 'history';
 import React, { PropsWithChildren, useLayoutEffect } from 'react';
 import {
   Link,
@@ -9,6 +9,39 @@ import {
 import { useAppData } from './appContext';
 import { keepPathLocal } from './keepPathLocal';
 import { useIntersectionObserver } from './useIntersectionObserver';
+
+const viewportOptions = { rootMargin: '100px' };
+
+function getPrefetchPath(
+  to: LinkProps['to'],
+  basename: string | undefined,
+  navigation: React.ContextType<typeof UNSAFE_NavigationContext>,
+) {
+  const path = typeof to === 'string' ? parsePath(to) : to;
+  if (!path?.pathname) return typeof to === 'string' ? to : undefined;
+  let { pathname } = path;
+  if (!pathname.startsWith('/')) {
+    return typeof to === 'string' ? to : createPath(path);
+  }
+  // React Router collapses repeated slashes when joining a non-root base.
+  const routerBase = navigation?.basename ?? '/';
+  if (routerBase !== '/') pathname = pathname.replace(/\/{2,}/g, '/');
+  // The app owns the loader route tree even inside a separate router.
+  pathname = (basename ?? routerBase).replace(/\/+$/, '') + pathname;
+
+  // Only browser history resolves dot segments when it updates the URL.
+  const navigator = navigation?.navigator;
+  if (
+    /\/(?:\.|%2e){1,2}(?:\/|$)/i.test(pathname) &&
+    typeof window !== 'undefined' &&
+    navigator &&
+    !('index' in navigator) &&
+    navigator.createHref({ pathname }) === pathname
+  ) {
+    pathname = new URL(keepPathLocal(pathname), window.location.href).pathname;
+  }
+  return createPath({ ...path, pathname });
+}
 
 export const LinkWithPrefetch = React.forwardRef(
   (
@@ -40,15 +73,13 @@ export const LinkWithPrefetch = React.forwardRef(
         `Invalid prefetch value ${prefetch} found in Link component`,
       );
     }
-    const appData = useAppData();
+    const { basename, preloadRoute } = useAppData();
     const location = React.useContext(UNSAFE_LocationContext)?.location;
     const navigation = React.useContext(UNSAFE_NavigationContext);
     const to =
-      typeof props.to === 'string'
-        ? props.to
-        : props.to?.pathname
-        ? createPath(props.to)
-        : undefined;
+      prefetch === 'none'
+        ? undefined
+        : getPrefetchPath(props.to, basename, navigation);
     const lastRenderTarget = React.useRef<string | null>(null);
     const ref = React.useRef<HTMLAnchorElement | null>(null);
     const setRef = React.useCallback(
@@ -86,29 +117,40 @@ export const LinkWithPrefetch = React.forwardRef(
       if (prefetch !== 'intent' || !to || intentTimer.current !== null) return;
       intentTimer.current = setTimeout(() => {
         intentTimer.current = null;
-        appData.preloadRoute?.(to);
+        preloadRoute?.(to);
       }, prefetchTimeout ?? defaultPrefetchTimeout);
     };
 
-    // prefetch render
+    const viewport = React.useRef<{ target: string; visible: boolean }>();
     useLayoutEffect(() => {
+      viewport.current =
+        prefetch === 'viewport' && to
+          ? { target: to, visible: false }
+          : undefined;
       if (prefetch === 'render' && to && lastRenderTarget.current !== to) {
-        appData.preloadRoute?.(to);
+        preloadRoute?.(to);
         lastRenderTarget.current = to;
       }
     }, [prefetch, to]);
 
-    // prefetch viewport
-    useIntersectionObserver(
-      ref,
-      (entry) => {
-        if (entry?.isIntersecting && to) {
-          appData.preloadRoute?.(to);
+    // Ignore queued entries for a previous target and repeated visibility
+    // reports when publishing loader data causes the link to render again.
+    const onIntersection = React.useCallback(
+      (entry?: IntersectionObserverEntry) => {
+        const current = viewport.current;
+        if (!current || current.target !== to || !ref.current) return;
+        if (!entry?.isIntersecting) {
+          current.visible = false;
+        } else if (!current.visible) {
+          current.visible = true;
+          preloadRoute?.(current.target);
         }
       },
-      { rootMargin: '100px' },
-      { disabled: prefetch !== 'viewport' || !to },
+      [preloadRoute, to],
     );
+    useIntersectionObserver(ref, onIntersection, viewportOptions, {
+      disabled: prefetch !== 'viewport' || !to,
+    });
 
     // compatible with old code
     // which to might be undefined
