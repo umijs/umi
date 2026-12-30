@@ -22,7 +22,7 @@ export const getNpmClient = (opts: { cwd: string }): NpmClient => {
   //   - npm mode + native fs => generate .package-lock.json in node_modules
   //   - npm mode + rapid fs => generate .package-lock.json in node_modules
   // all conditions:
-  //   - has _resolved field or .package-lock.json means tnpm/cnpm
+  //   - _resolved identifies a native tnpm/cnpm install
   //   - _resolved field or .package-lock.json contains tnpm registry means tnpm
   if (chokidarPkg._resolved) {
     return tnpmRegistries.some((r) => chokidarPkg._resolved.includes(r))
@@ -31,7 +31,12 @@ export const getNpmClient = (opts: { cwd: string }): NpmClient => {
   } else if (existsSync(tcnpmLockPath)) {
     const tcnpmLock = readFileSync(tcnpmLockPath, 'utf-8');
 
-    return tnpmRegistries.some((r) => tcnpmLock.includes(r)) ? 'tnpm' : 'cnpm';
+    if (tnpmRegistries.some((r) => tcnpmLock.includes(r))) return 'tnpm';
+    // npm also creates a hidden lockfile alongside its project lockfile.
+    const hasProjectLock = ['package-lock.json', 'npm-shrinkwrap.json'].some(
+      (name) => existsSync(join(opts.cwd, name)),
+    );
+    return hasProjectLock ? 'npm' : 'cnpm';
   }
 
   const chokidarPath = require.resolve('chokidar');
