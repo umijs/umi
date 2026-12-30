@@ -6,28 +6,22 @@ export function useIntersectionObserver<T extends Element>(
   intersectionObserverOptions: IntersectionObserverInit = {},
   options: { disabled?: boolean } = {},
 ): IntersectionObserver | null {
-  // check if IntersectionObserver is available
-  if (typeof IntersectionObserver !== 'function') return null;
-
-  const isIntersectionObserverAvailable = React.useRef(
-    typeof IntersectionObserver === 'function',
-  );
+  // A polyfill may load after the component mounts. Keep the hook order stable.
+  const Observer =
+    typeof IntersectionObserver === 'function' ? IntersectionObserver : null;
   const observerRef = React.useRef<IntersectionObserver | null>(null);
   React.useEffect(() => {
-    if (
-      !ref.current ||
-      !isIntersectionObserverAvailable.current ||
-      options.disabled
-    ) {
-      return;
-    }
-    observerRef.current = new IntersectionObserver(([entry]) => {
+    if (!ref.current || !Observer || options.disabled) return;
+
+    const observer = new Observer(([entry]) => {
       callback(entry);
     }, intersectionObserverOptions);
-    observerRef.current.observe(ref.current);
+    observerRef.current = observer;
+    observer.observe(ref.current);
     return () => {
-      observerRef.current?.disconnect();
+      observer.disconnect();
+      observerRef.current = null;
     };
-  }, [callback, intersectionObserverOptions, options.disabled, ref]);
-  return observerRef.current;
+  }, [Observer, callback, intersectionObserverOptions, options.disabled, ref]);
+  return Observer ? observerRef.current : null;
 }
