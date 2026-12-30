@@ -1,43 +1,58 @@
-import { execFileSync } from 'child_process';
+import childProcess, { execFileSync } from 'child_process';
 import { existsSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'fs';
-import { tmpdir } from 'os';
+import { devNull, tmpdir } from 'os';
 import { join } from 'path';
 import { getFileCreateInfo, getFileLastModifyInfo } from './getFileGitIno';
 
-const createGitRepo = () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'umijs-utils-git-'));
-
-  execFileSync('git', ['init'], { cwd, stdio: 'ignore' });
-  writeFileSync(join(cwd, 'index.ts'), 'export default 1;\n');
-  execFileSync('git', ['add', 'index.ts'], { cwd, stdio: 'ignore' });
-  execFileSync(
-    'git',
-    [
-      '-c',
-      'user.name=Umi Test',
-      '-c',
-      'user.email=umi-test@example.com',
-      'commit',
-      '-m',
-      'init',
-    ],
-    { cwd, stdio: 'ignore' },
+const createGitRepo = (cwd: string) => {
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')),
   );
+  const git = (...args: string[]) =>
+    execFileSync('git', args, {
+      cwd,
+      env: { ...env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' },
+      stdio: 'ignore',
+    });
 
-  return cwd;
+  const commit = (
+    name: string,
+    author: string,
+    email = 'route@example.com',
+  ) => {
+    writeFileSync(join(cwd, name), author);
+    git('--literal-pathspecs', 'add', '--', name);
+    git(
+      '-c',
+      `user.name=${author}`,
+      '-c',
+      `user.email=${email}`,
+      'commit',
+      '--no-gpg-sign',
+      '-m',
+      author,
+    );
+  };
+
+  git('init');
+  commit('index.ts', 'Umi Test', 'umi-test@example.com');
+  return commit;
 };
 
 describe('getFileGitIno', () => {
   let cwd: string;
 
+  beforeEach(() => {
+    cwd = mkdtempSync(join(tmpdir(), 'umijs-utils-git-'));
+  });
+
   afterEach(() => {
-    if (cwd) {
-      rmSync(cwd, { recursive: true, force: true });
-    }
+    jest.restoreAllMocks();
+    rmSync(cwd, { recursive: true, force: true });
   });
 
   test('gets file create and last modify info', async () => {
-    cwd = createGitRepo();
+    createGitRepo(cwd);
 
     await expect(getFileCreateInfo('index.ts', cwd)).resolves.toMatchObject({
       creator: 'Umi Test',
@@ -52,24 +67,7 @@ describe('getFileGitIno', () => {
   });
 
   test('keeps bracketed route history separate from matching siblings', async () => {
-    cwd = createGitRepo();
-    const commit = (name: string, author: string) => {
-      writeFileSync(join(cwd, name), author);
-      execFileSync('git', ['add', '--', name], { cwd });
-      execFileSync(
-        'git',
-        [
-          '-c',
-          'user.name=' + author,
-          '-c',
-          'user.email=route@example.com',
-          'commit',
-          '-m',
-          author,
-        ],
-        { cwd, stdio: 'ignore' },
-      );
-    };
+    const commit = createGitRepo(cwd);
     commit('[i]ndex.ts', 'Route');
     commit('index.ts', 'Later');
 
@@ -82,12 +80,37 @@ describe('getFileGitIno', () => {
     });
   });
 
+  test.each(['GIT_GLOB_PATHSPECS', 'GIT_ICASE_PATHSPECS'])(
+    'reads an absolute file path when inheriting %s',
+    async (key) => {
+      const commit = createGitRepo(cwd);
+      commit('index.ts', 'Later');
+      const file = join(cwd, 'index.ts');
+      jest.replaceProperty(process, 'env', { ...process.env, [key]: '1' });
+
+      // Jest isolates process.env. Give real child processes the same default.
+      const { spawn } = childProcess;
+      jest
+        .spyOn(childProcess, 'spawn')
+        .mockImplementation((cmd, args, opts) =>
+          spawn(cmd, args, { env: process.env, ...opts }),
+        );
+
+      const { creator } = await getFileCreateInfo(file, cwd);
+      const { modifier } = await getFileLastModifyInfo(file, cwd);
+      expect({ creator, modifier }).toEqual({
+        creator: 'Umi Test',
+        modifier: 'Later',
+      });
+      expect(process.env[key]).toBe('1');
+    },
+  );
+
   const testOrSkip = process.platform === 'win32' ? test.skip : test;
 
   testOrSkip(
     'does not execute shell metacharacters in file paths',
     async () => {
-      cwd = mkdtempSync(join(tmpdir(), 'umijs-utils-git-'));
       const marker = join(cwd, 'pwned');
       const payload = `x;touch ${marker};#`;
 
