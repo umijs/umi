@@ -2,6 +2,13 @@ import type { SpawnOptions } from 'child_process';
 import crossSpawn from '../compiled/cross-spawn';
 import { execa } from '../compiled/execa';
 
+// Git rejects --literal-pathspecs when either of these modes is inherited.
+const gitLogEnv = () => ({
+  ...process.env,
+  GIT_GLOB_PATHSPECS: '0',
+  GIT_ICASE_PATHSPECS: '0',
+});
+
 const promisifySpawn = (
   cmd: string,
   args: string[],
@@ -64,6 +71,7 @@ export const getFileCreateInfo = async (
       'git',
       // time|name|email|since
       [
+        '--literal-pathspecs',
         'log',
         '--reverse',
         '-1000000',
@@ -73,6 +81,7 @@ export const getFileCreateInfo = async (
       ],
       {
         cwd: gitDirPath,
+        env: gitLogEnv(),
         onlyOnce: true,
         shell: false,
       },
@@ -106,9 +115,17 @@ export const getFileLastModifyInfo = async (
   try {
     const info = await promisifySpawn(
       'git',
-      ['log', '-1', '--pretty=%ad|%an|%ae|%ar', '--', filePath],
+      [
+        '--literal-pathspecs',
+        'log',
+        '-1',
+        '--pretty=%ad|%an|%ae|%ar',
+        '--',
+        filePath,
+      ],
       {
         cwd: gitDirPath,
+        env: gitLogEnv(),
         onlyOnce: true,
         shell: false,
       },
