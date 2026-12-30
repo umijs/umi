@@ -195,6 +195,8 @@ const getBrowser = (
   routesElement: React.ReactElement,
 ) => {
   const basename = opts.basename || '/';
+  // React Router 6.3 trims trailing slashes in Router, but not in matchRoutes.
+  const matchBasename = basename.replace(/\/+$/, '') || '/';
   const clientRoutes = createClientRoutes({
     routesById: opts.routes,
     routeComponents: opts.routeComponents,
@@ -256,7 +258,7 @@ const getBrowser = (
       ) => {
         const match = (pathname: string) =>
           (
-            (matchRoutes(clientRoutes, pathname, basename) ||
+            (matchRoutes(clientRoutes, pathname, matchBasename) ||
               []) as ISelectedRoutes[]
           ).filter(({ route }) => route.id);
         const matchedRoutes = match(path);
