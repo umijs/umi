@@ -9,6 +9,9 @@ const gitLogEnv = () => ({
   GIT_ICASE_PATHSPECS: '0',
 });
 
+// Author names can contain pipes. Git identities cannot contain NUL.
+const gitLogFormat = '--pretty=%ad%x00%an%x00%ae%x00%ar';
+
 const promisifySpawn = (
   cmd: string,
   args: string[],
@@ -69,13 +72,12 @@ export const getFileCreateInfo = async (
   try {
     const info = await promisifySpawn(
       'git',
-      // time|name|email|since
       [
         '--literal-pathspecs',
         'log',
         '--reverse',
         '-1000000',
-        '--pretty=%ad|%an|%ae|%ar',
+        gitLogFormat,
         '--',
         filePath,
       ],
@@ -87,7 +89,7 @@ export const getFileCreateInfo = async (
       },
     );
     if (info.length && info[0]) {
-      const firstCommit = info[0].slice(0, info[0].indexOf('\n')).split('|');
+      const firstCommit = info[0].slice(0, info[0].indexOf('\n')).split('\0');
       return {
         createTime: firstCommit.at(0),
         creator: firstCommit.at(1),
@@ -115,14 +117,7 @@ export const getFileLastModifyInfo = async (
   try {
     const info = await promisifySpawn(
       'git',
-      [
-        '--literal-pathspecs',
-        'log',
-        '-1',
-        '--pretty=%ad|%an|%ae|%ar',
-        '--',
-        filePath,
-      ],
+      ['--literal-pathspecs', 'log', '-1', gitLogFormat, '--', filePath],
       {
         cwd: gitDirPath,
         env: gitLogEnv(),
@@ -132,7 +127,7 @@ export const getFileLastModifyInfo = async (
     );
 
     if (info.length && info[0]) {
-      const firstCommit = info[0].slice(0, info[0].indexOf('\n')).split('|');
+      const firstCommit = info[0].slice(0, info[0].indexOf('\n')).split('\0');
       return {
         modifyTime: firstCommit.at(0),
         modifier: firstCommit.at(1),

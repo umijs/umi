@@ -52,6 +52,21 @@ describe('getFileGitIno', () => {
     rmSync(cwd, { recursive: true, force: true });
   });
 
+  test('preserves pipes in author metadata', async () => {
+    const commit = createGitRepo(cwd);
+    commit('page.ts', 'Lin | Web Team', 'lin@example.com');
+    commit('page.ts', 'Sam | Docs', 'sam@example.com');
+
+    await expect(getFileCreateInfo('page.ts', cwd)).resolves.toMatchObject({
+      creator: 'Lin | Web Team',
+      creatorEmail: 'lin@example.com',
+    });
+    await expect(getFileLastModifyInfo('page.ts', cwd)).resolves.toMatchObject({
+      modifier: 'Sam | Docs',
+      modifierEmail: 'sam@example.com',
+    });
+  });
+
   test('gets file create and last modify info', async () => {
     createGitRepo(cwd);
 
