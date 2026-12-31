@@ -3,11 +3,6 @@ import { dirname, join } from 'path';
 import { IApi } from 'umi';
 import { crossSpawn, winPath } from 'umi/plugin-utils';
 
-const CHECK_INTERVAL = 300;
-const CHECK_TIMEOUT = process.env.CHECK_TIMEOUT
-  ? parseInt(process.env.CHECK_TIMEOUT, 10)
-  : 5;
-
 export default (api: IApi) => {
   api.describe({
     key: 'tailwindcss',
@@ -19,7 +14,6 @@ export default (api: IApi) => {
     enableBy: api.EnableBy.config,
   });
 
-  let tailwind: any = null;
   const outputPath = 'plugin-tailwindcss/tailwind.css';
 
   api.modifyConfig((memo) => {
@@ -73,7 +67,7 @@ export default (api: IApi) => {
       });
   });
 
-  api.onBeforeCompiler(() => {
+  api.onBeforeCompiler(async () => {
     const inputPath = join(api.cwd, 'tailwind.css');
     const generatedPath = join(api.paths.absTmpPath, outputPath);
     const configPath = join(api.cwd, 'tailwind.config.js');
@@ -88,53 +82,49 @@ export default (api: IApi) => {
       return;
     }
 
-    return new Promise<void>((resolve) => {
-      /** 透过子进程建立 tailwindcss 服务，将生成的 css 写入 generatedPath */
-      tailwind = crossSpawn(
-        `${binPath}`,
-        [
-          '-c',
-          configPath,
-          '-i',
-          inputPath,
-          '-o',
-          generatedPath,
-          api.env === 'development' ? '--watch=always' : '',
-        ],
+    /** 透过子进程执行 tailwindcss，将生成的 css 写入 generatedPath */
+    const run = (...extraArgs: string[]) =>
+      crossSpawn(
+        binPath,
+        ['-c', configPath, '-i', inputPath, '-o', generatedPath, ...extraArgs],
         {
           stdio: 'inherit',
           cwd: process.env.APP_ROOT || api.cwd,
         },
       );
-      tailwind.on('error', (m: any) => {
-        api.logger.error('tailwindcss service encounter an error: ' + m);
+
+    api.logger.info('waiting for the first tailwindcss build');
+    // Wait for the first build to finish before the bundler reads the CSS.
+    await new Promise<void>((resolve, reject) => {
+      const build = run();
+      build.on('error', reject);
+      build.on('exit', (code, signal) => {
+        if (code === 0) return resolve();
+        reject(
+          new Error(`tailwindcss exited with ${signal || `code ${code}`}`),
+        );
       });
-      if (api.env === 'production') {
-        tailwind.on('exit', () => {
-          api.logger.info('tailwindcss service exited');
-          resolve();
-        });
-      } else {
-        api.logger.info('tailwindcss service started');
-        // wait for generatedPath to be created by interval
-        const interval = setInterval(() => {
-          if (existsSync(generatedPath)) {
-            clearInterval(interval);
-            resolve();
-          }
-        }, CHECK_INTERVAL);
-        // throw error if not generated after 5s
-        const timer = setTimeout(() => {
-          if (!existsSync(generatedPath)) {
-            clearInterval(timer);
-            api.logger.error(
-              `tailwindcss generate failed after ${CHECK_TIMEOUT} seconds, please check your tailwind.css and tailwind.config.js`,
-            );
-            process.exit(1);
-          }
-        }, CHECK_TIMEOUT * 1000);
-      }
     });
+    // The CLI can exit with code 0 after printing a config or CSS error.
+    if (!existsSync(generatedPath)) {
+      throw new Error(`tailwindcss exited without generating ${generatedPath}`);
+    }
+    if (api.env !== 'development') return;
+
+    const watcher = run('--watch=always');
+    watcher.on('error', (m) => {
+      api.logger.error('tailwindcss service encounter an error: ' + m);
+    });
+    watcher.on('exit', (code, signal) => {
+      // stopped together with the dev server
+      if (signal === 'SIGINT' || signal === 'SIGTERM') return;
+      api.logger.error(
+        `tailwindcss service exited with ${
+          signal || `code ${code}`
+        }, styles are no longer updated`,
+      );
+    });
+    api.logger.info('tailwindcss service started');
   });
 
   /** 将生成的 css 文件加入到 import 中 */
