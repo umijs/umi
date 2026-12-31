@@ -45,12 +45,3 @@ info  - Write tailwind.css
 
 @source './src/**/*.{js,jsx,ts,tsx}';
 ```
-
-## Env
-
-在项目根目录添加 `.env` 文件，添加 `CHECK_TIMEOUT` 变量，用于设置 Tailwind CSS 插件的检查间隔时间。
-
-```bash
-# Default: 5
-CHECK_TIMEOUT=10
-```
